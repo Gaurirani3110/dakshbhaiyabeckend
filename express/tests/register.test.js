@@ -91,7 +91,7 @@ test("stores a bcrypt hash in the database, never the plain password", async () 
   const { response, payload } = await registerUser();
   assert.equal(response.status, 201);
 
-  const row = findUserRowByEmail(payload.email);
+  const row = await findUserRowByEmail(payload.email);
   assert.ok(row, "user row must exist in the database");
   assert.notEqual(row.password_hash, payload.password);
   assert.match(row.password_hash, /^\$2[aby]\$/, "password_hash must be a bcrypt hash");

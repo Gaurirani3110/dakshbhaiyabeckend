@@ -1,12 +1,11 @@
 """Pytest setup for the FastAPI tests.
 
-Every test run uses a fresh temporary SQLite database and fixed test settings.
+Every test run uses a fresh temporary MongoDB database and fixed test settings.
 The app is imported only after the environment variables are set.
 """
 
 import os
-import tempfile
-from pathlib import Path
+import uuid
 
 from tests.support import (
     DEFAULT_PASSWORD,
@@ -18,7 +17,9 @@ from tests.support import (
 )
 
 os.environ["APP_ENV"] = "test"
-os.environ["DATABASE_PATH"] = str(Path(tempfile.mkdtemp(prefix="ujjwalit-fastapi-tests-")) / "test.db")
+# A unique database per run keeps the local app database untouched.
+os.environ["MONGODB_URI"] = "mongodb://localhost:27017"
+os.environ["MONGODB_DB"] = f"ujjwalit-fastapi-test-{uuid.uuid4().hex}"
 os.environ["JWT_SECRET"] = TEST_JWT_SECRET
 os.environ["JWT_EXPIRES_IN_SECONDS"] = "3600"
 os.environ["ADMIN_NAME"] = TEST_ADMIN_NAME
@@ -35,6 +36,13 @@ from app.main import app  # noqa: E402
 def client():
     with TestClient(app) as test_client:
         yield test_client
+
+    # Drop only this run's temporary database after all tests finish.
+    from app.config import settings
+    from app.database import client as mongo_client
+
+    mongo_client.drop_database(settings.database_name)
+    mongo_client.close()
 
 
 @pytest.fixture

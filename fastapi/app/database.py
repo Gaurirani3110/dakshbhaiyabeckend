@@ -1,70 +1,49 @@
-"""SQLite connection, table creation, and admin seed user.
+"""MongoDB connection, users collection, index, and admin seed user.
 
-PostgreSQL users: read the setup notes at the top of app/models/user_model.py.
-The SQL below is the SQLite version of the users table.
+Local defaults are MONGODB_URI=mongodb://localhost:27017 and
+MONGODB_DB=ujjwalit_auth (see .env.example). PostgreSQL is only a commented
+config example for later practice; this starter does not need a second DB.
+
+Tests set a different MONGODB_DB name per process, so they never touch the
+local app database.
 """
 
-import sqlite3
 from datetime import datetime, timezone
-from pathlib import Path
+
+from pymongo import ASCENDING, MongoClient
 
 from app.config import settings
 from app.utils.security import hash_password
 
-CREATE_USERS_TABLE = """
-CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
-    created_at TEXT NOT NULL
-)
-"""
+client = MongoClient(settings.database_url)
+db = client[settings.database_name]
+users_collection = db["users"]
 
-
-def _connect() -> sqlite3.Connection:
-    connection = sqlite3.connect(settings.database_path)
-    connection.row_factory = sqlite3.Row
-    connection.execute("PRAGMA foreign_keys = ON")
-    return connection
+# One account per email address.
+users_collection.create_index([("email", ASCENDING)], unique=True)
 
 
 def get_db():
-    """FastAPI dependency: one database connection per request."""
-    connection = _connect()
-    try:
-        yield connection
-    finally:
-        connection.close()
+    """FastAPI dependency: the shared MongoDB users collection."""
+    return users_collection
 
 
 def init_db() -> None:
-    if settings.database_path != ":memory:":
-        Path(settings.database_path).parent.mkdir(parents=True, exist_ok=True)
+    if users_collection.find_one({"email": settings.admin_email}) is not None:
+        return
 
-    connection = _connect()
-    try:
-        connection.execute(CREATE_USERS_TABLE)
-
-        existing = connection.execute(
-            "SELECT id FROM users WHERE email = ?", (settings.admin_email,)
-        ).fetchone()
-        if existing is None:
-            connection.execute(
-                "INSERT INTO users (name, email, password_hash, role, created_at) "
-                "VALUES (?, ?, ?, ?, ?)",
-                (
-                    settings.admin_name,
-                    settings.admin_email,
-                    hash_password(settings.admin_password),
-                    "admin",
-                    datetime.now(timezone.utc).isoformat(),
-                ),
-            )
-        connection.commit()
-    finally:
-        connection.close()
+    last = users_collection.find().sort("id", -1).limit(1)
+    last_user = next(last, None)
+    users_collection.insert_one(
+        {
+            "id": int(last_user["id"]) + 1 if last_user else 1,
+            "name": settings.admin_name,
+            "email": settings.admin_email,
+            "password_hash": hash_password(settings.admin_password),
+            "role": "admin",
+            "created_at": datetime.now(timezone.utc).isoformat(),
+        }
+    )
 
 
 init_db()

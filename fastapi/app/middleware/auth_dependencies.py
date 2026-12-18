@@ -3,9 +3,8 @@
 Stubs only. Replace the HTTPException(501) lines with the real logic.
 """
 
-import sqlite3
-
 from fastapi import Depends, Header, HTTPException
+from pymongo.collection import Collection
 
 from app.database import get_db
 from app.models import user_model
@@ -14,7 +13,7 @@ from app.utils.security import decode_access_token
 
 def get_current_user(
     authorization: str | None = Header(default=None),
-    db: sqlite3.Connection = Depends(get_db),
+    db: Collection = Depends(get_db),
 ) -> dict:
     # Steps:
     # 1. Read the Authorization header. It must look like "Bearer <token>"

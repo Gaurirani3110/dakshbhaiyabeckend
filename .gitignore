@@ -8,13 +8,6 @@ venv/
 .env.*
 !.env.example
 
-# Local SQLite database files
-express/data/
-fastapi/data/
-*.db
-*.sqlite
-*.sqlite3
-
 # Python
 __pycache__/
 *.py[cod]

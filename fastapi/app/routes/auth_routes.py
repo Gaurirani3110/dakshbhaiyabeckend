@@ -13,7 +13,7 @@ from fastapi import APIRouter
 router = APIRouter()
 
 # Example (uncomment this block):
-# import sqlite3
+# from pymongo.collection import Collection
 #
 # from fastapi import Depends, status
 #
@@ -23,11 +23,11 @@ router = APIRouter()
 # from app.models.user import LoginRequest, RegisterRequest
 #
 # @router.post("/register", status_code=status.HTTP_201_CREATED)
-# def register(payload: RegisterRequest, db: sqlite3.Connection = Depends(get_db)):
+# def register(payload: RegisterRequest, db: Collection = Depends(get_db)):
 #     return auth_controller.register(payload, db)
 #
 # @router.post("/login")
-# def login(payload: LoginRequest, db: sqlite3.Connection = Depends(get_db)):
+# def login(payload: LoginRequest, db: Collection = Depends(get_db)):
 #     return auth_controller.login(payload, db)
 #
 # @router.get("/me")

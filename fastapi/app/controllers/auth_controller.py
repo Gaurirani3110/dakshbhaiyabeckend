@@ -7,9 +7,8 @@ tests/test_register.py, tests/test_login.py, and tests/test_me.py show the
 exact behavior that is expected.
 """
 
-import sqlite3
-
 from fastapi import HTTPException
+from pymongo.collection import Collection
 
 from app.models import user_model
 from app.models.user import LoginRequest, RegisterRequest
@@ -17,7 +16,7 @@ from app.utils.security import create_access_token, hash_password, verify_passwo
 from app.views.user_view import present_user
 
 
-def register(payload: RegisterRequest, db: sqlite3.Connection) -> dict:
+def register(payload: RegisterRequest, db: Collection) -> dict:
     # Steps:
     # 1. Read name, email, password from payload. Ignore payload.role.
     # 2. Trim name and email, lowercase email. Do not trim the password.
@@ -33,7 +32,7 @@ def register(payload: RegisterRequest, db: sqlite3.Connection) -> dict:
     raise HTTPException(status_code=501, detail="Not implemented: register")
 
 
-def login(payload: LoginRequest, db: sqlite3.Connection) -> dict:
+def login(payload: LoginRequest, db: Collection) -> dict:
     # Steps:
     # 1. Read email and password from payload.
     # 2. Trim and lowercase the email. Do not trim the password.

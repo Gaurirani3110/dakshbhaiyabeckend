@@ -25,6 +25,12 @@ jobs:
   test-health:
     name: Express - health
     runs-on: ubuntu-latest
+    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,6 +44,12 @@ jobs:
   test-register:
     name: Express - register
     runs-on: ubuntu-latest
+    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -51,6 +63,12 @@ jobs:
   test-login:
     name: Express - login
     runs-on: ubuntu-latest
+    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -64,6 +82,12 @@ jobs:
   test-me:
     name: Express - me (authentication)
     runs-on: ubuntu-latest
+    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -77,6 +101,12 @@ jobs:
   test-admin:
     name: Express - admin (authorization)
     runs-on: ubuntu-latest
+    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

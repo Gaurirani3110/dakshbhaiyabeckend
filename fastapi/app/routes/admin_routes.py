@@ -13,7 +13,7 @@ from fastapi import APIRouter
 router = APIRouter()
 
 # Example (uncomment this block):
-# import sqlite3
+# from pymongo.collection import Collection
 #
 # from fastapi import Depends
 #
@@ -24,6 +24,6 @@ router = APIRouter()
 # @router.get("/users")
 # def list_users(
 #     current_admin: dict = Depends(require_admin),
-#     db: sqlite3.Connection = Depends(get_db),
+#     db: Collection = Depends(get_db),
 # ):
 #     return admin_controller.list_users(db, current_admin)

@@ -2,9 +2,8 @@
 # Covers POST /api/auth/register.
 
 import re
-import sqlite3
 
-from app.config import settings
+from app.database import get_db
 from tests.support import DEFAULT_PASSWORD, unique_email
 
 PUBLIC_USER_KEYS = {"created_at", "email", "id", "name", "role"}
@@ -91,16 +90,12 @@ def test_register_stores_bcrypt_hash_never_plain_password(register_user):
     response, payload = register_user()
     assert response.status_code == 201, response.text
 
-    connection = sqlite3.connect(settings.database_path)
-    try:
-        row = connection.execute(
-            "SELECT password_hash, role FROM users WHERE email = ?", (payload["email"],)
-        ).fetchone()
-    finally:
-        connection.close()
+    user = get_db().find_one(
+        {"email": payload["email"]}, {"password_hash": 1, "role": 1}
+    )
 
-    assert row is not None, "user row must exist in the database"
-    password_hash, role = row
+    assert user is not None, "user document must exist in the database"
+    password_hash = user["password_hash"]
     assert password_hash != payload["password"]
     assert re.match(r"^\$2[aby]\$", password_hash), "password_hash must be a bcrypt hash"
-    assert role == "user"
+    assert user["role"] == "user"

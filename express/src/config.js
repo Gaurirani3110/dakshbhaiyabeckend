@@ -18,15 +18,12 @@ function toInt(value, fallback) {
   return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function resolveDatabasePath(rawPath) {
-  if (rawPath === ":memory:") return rawPath;
-  return path.isAbsolute(rawPath) ? rawPath : path.resolve(BASE_DIR, rawPath);
-}
-
 const config = {
   port: toInt(process.env.PORT, 3000),
   nodeEnv: process.env.NODE_ENV || "development",
-  databasePath: resolveDatabasePath(process.env.DATABASE_PATH || "./data/app.db"),
+  // Local MongoDB is the default. Tests set their own MONGODB_DB name.
+  databaseUrl: process.env.MONGODB_URI || "mongodb://localhost:27017",
+  databaseName: process.env.MONGODB_DB || "ujjwalit_auth",
   jwtSecret: process.env.JWT_SECRET || "dev-only-change-me",
   jwtExpiresInSeconds: toInt(process.env.JWT_EXPIRES_IN_SECONDS, 3600),
   adminName: (process.env.ADMIN_NAME || "Admin User").trim(),

@@ -5,8 +5,10 @@ This file is for the team that publishes the starter repository. Candidates only
 ## What this repo contains
 
 - `README.md` — the candidate guide: fork, choose one stack, run, implement, test, push, deploy, and send links in WhatsApp.
-- `express/` — Node.js + Express + SQLite starter with stubs and 25 tests.
-- `fastapi/` — Python + FastAPI + SQLite starter with the same API and the same 25 tests.
+- `express/` — Node.js + Express + MongoDB starter with stubs and 25 tests.
+- `fastapi/` — Python + FastAPI + MongoDB starter with the same API and the same 25 tests.
+- `scripts/` — small smoke test for a running server (Node or Python, no extra packages).
+- `postman/` — importable collection that tries every route in order.
 - `.github/workflows/ci-cd-express.yml` — Express tests (5 separate jobs) and a deploy job.
 - `.github/workflows/ci-cd-fastapi.yml` — FastAPI tests (5 separate jobs) and a deploy job.
 
@@ -29,15 +31,14 @@ Both stacks build the same four endpoints:
 ## Publish the starter repository
 
 1. Create an empty **public** repository in the Ujjwalit organization. Example name: `backend-auth-starter`.
-2. This folder is already a local Git repository with an initial commit on `main`. Add the new GitHub repository as `origin` and push:
+2. This folder is a local Git repository with two commits on `main`, and `origin` is already set to `https://github.com/Ujjwalit-Co/Authenthication-Authorization_Test1.git`. Check it and push:
 
 ```bash
-git remote add origin https://github.com/Ujjwalit-Co/<repo-name>.git
 git remote -v
 git push -u origin main
 ```
 
-If `origin` already exists, use `git remote set-url origin https://github.com/Ujjwalit-Co/<repo-name>.git` instead of `git remote add`.
+If the repository name changes, use `git remote set-url origin https://github.com/Ujjwalit-Co/<repo-name>.git` before pushing.
 
 Check that `express/node_modules`, `fastapi/.venv`, `.env` files, and database files are not pushed. The root `.gitignore` excludes them.
 
@@ -86,7 +87,7 @@ Things to know:
 
 - Forked repositories do not inherit Actions secrets. That is why each candidate adds their own secret. Until they do, the deploy job fails with a clear "Missing deploy secret" message; the test jobs still report their result.
 - The deploy job only triggers Render. It does not wait for Render to finish or run a live smoke test. The candidate checks `/health` after Render says **Live**.
-- Render's free service sleeps after idle time and its local disk is temporary. SQLite data can reset on restart, redeploy, or sleep. Use PostgreSQL for persistent data; setup notes are in the model files.
+- Render's free service sleeps after idle time. Data lives in a hosted MongoDB (or PostgreSQL, if changed), not on Render's disk. A `localhost` database URI will not work on Render. Setup notes are in the model files.
 - If you prefer another host, edit the `Trigger Render deploy` step in both workflows and update the README and secret name. The test jobs do not depend on the host.
 
 ## WhatsApp notification
@@ -103,4 +104,5 @@ The final notification is a manual step for the candidate:
 - Registration hashes passwords with bcrypt and always stores role `user`, even if the client sends another role.
 - Login verifies the bcrypt hash and returns an HS256 JWT from the provided helper (default lifetime 3600 seconds).
 - Auth guards verify the token, load the current user from the database, and reject missing/deleted users. The admin guard checks the database role, not the token claim.
-- Test runs use temporary SQLite databases and their own test secrets; they do not touch `.env` or the local app database.
+- Test runs use temporary MongoDB databases and their own test secrets; they do not touch `.env` or the local app database.
+- Each CI test job starts a MongoDB 7 service container on port 27017, so forks do not need their own database for tests.

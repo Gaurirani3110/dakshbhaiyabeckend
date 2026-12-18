@@ -4,8 +4,8 @@ This repository is a small practical task for the Ujjwalit Developers Program.
 
 You will build a basic authentication and authorization API in **one** of two folders:
 
-- `express/` — Node.js + Express + SQLite
-- `fastapi/` — Python + FastAPI + SQLite
+- `express/` — Node.js + Express + MongoDB
+- `fastapi/` — Python + FastAPI + MongoDB
 
 Both folders have the **same API**, the **same behavior**, and the **same tests**. Pick the folder you know best. You do not need to touch the other folder.
 
@@ -36,7 +36,7 @@ Your job is to connect the routes and write the controller, view, and auth-check
 12. [Deploy (CD) on Render](#12-deploy-cd-on-render)
 13. [Final step: send the links in the WhatsApp group](#13-final-step-send-the-links-in-the-whatsapp-group)
 14. [Common errors and fixes](#14-common-errors-and-fixes)
-15. [PostgreSQL (optional)](#15-postgresql-optional)
+15. [Database choices (MongoDB / PostgreSQL)](#15-database-choices-mongodb--postgresql)
 16. [Rules and submission checklist](#16-rules-and-submission-checklist)
 
 ---
@@ -70,6 +70,8 @@ This task practices:
 ├── .github/workflows/
 │   ├── ci-cd-express.yml         <- CI + CD for express/
 │   └── ci-cd-fastapi.yml         <- CI + CD for fastapi/
+├── scripts/                      <- simple smoke test for either running server
+├── postman/                      <- importable collection to try every route
 ├── express/                      <- choose this folder OR fastapi/
 │   ├── package.json
 │   ├── .env.example
@@ -112,13 +114,17 @@ Install these tools:
 
 - Git
 - A GitHub account
+- MongoDB running locally on `localhost:27017` (MongoDB Community Server), or a MongoDB Atlas connection string
 - **Express path:** Node.js 20.12 or newer (Node 22 is recommended)
 - **FastAPI path:** Python 3.11 or newer (Python 3.12 is recommended)
+
+The app stores users in MongoDB. Tests create their own temporary MongoDB database, so you do not need to create any database by hand. Keep MongoDB running while you start the app or run tests.
 
 Check your versions in a terminal (Git Bash, PowerShell, or Windows Terminal):
 
 ```bash
 git --version
+mongod --version
 node --version
 npm --version
 python --version
@@ -175,6 +181,8 @@ Why? CI runs only for the folder that changed. If you push changes to both folde
 
 ## 6. Step 3: Run locally
 
+Both stacks connect to MongoDB at `mongodb://localhost:27017` by default. If your MongoDB runs elsewhere, copy `.env.example` to `.env` first and change `MONGODB_URI` (and `MONGODB_DB` if you want a different database name).
+
 ### Option A: Express
 
 Commands for Git Bash, macOS, or Linux:
@@ -211,6 +219,8 @@ Expected output:
 ```json
 {"status":"ok"}
 ```
+
+Want to try every route (register, login, me, admin) while the server is running? See [Try every route against a running server](#try-every-route-against-a-running-server-smoke-test) below.
 
 Run all tests:
 
@@ -294,6 +304,8 @@ Expected output:
 ```json
 {"status":"ok"}
 ```
+
+Want to try every route (register, login, me, admin) while the server is running? See [Try every route against a running server](#try-every-route-against-a-running-server-smoke-test) below.
 
 Run all tests:
 
@@ -655,6 +667,39 @@ Right after you fork the repository, before you write any code:
 
 After you connect the routes but before you write the logic, the same 24 tests fail with `501` (not implemented). That is normal. Each area turns green as you finish it.
 
+### Try every route against a running server (smoke test)
+
+The commands above (`npm test` / `pytest`) call your app directly, so they do **not** need a running server. The smoke test is different: it sends real HTTP requests to a server you started. Use it to see all five endpoints work together. It is short: one request per route, with a plain PASS/FAIL printout.
+
+Run this **after** implementing the routes. On the fresh stubs the health check passes and the other checks fail with `404`, which is expected.
+
+**Option A: Postman (no commands to remember)**
+
+1. Open Postman → **Import** → choose `postman/Ujjwalit-Auth-API.postman_collection.json`.
+2. Select the imported collection, open the **Variables** tab, and set `baseUrl`:
+   - Express: `http://localhost:3000`
+   - FastAPI: `http://localhost:8000`
+3. Start your server in another terminal (`npm start` or the `uvicorn` command from section 6).
+4. Click **Run** on the collection. The nine requests run in order: health, register, duplicate register, login, me, me without a token, admin as a normal user, admin login, admin users. The login requests save their tokens into the collection variables automatically.
+
+If you changed the admin values in `.env`, update the `adminEmail` and `adminPassword` collection variables too.
+
+**Option B: one command, no Postman**
+
+From the repository root, with the server already running:
+
+```bash
+# Express (Node 20+; no npm install needed for this script)
+node scripts/smoke-test.js http://localhost:3000
+
+# FastAPI (Python 3 standard library; no pip install needed)
+python scripts/smoke_test.py http://localhost:8000
+```
+
+Both scripts print the same checks. Use whichever language you already have. They use a random email, so you can run them again. If you changed the admin values in `.env`, add `--admin-email=... --admin-password=...` (Node) or `--admin-email ... --admin-password ...` (Python).
+
+Expected result after a complete implementation: **11/11 checks passed** for the script, and all nine requests green in Postman. The checks are: health works, register returns only public fields, a duplicate email returns `409`, login returns a token, `me` works with a token and returns `401` without one, a normal user gets `403` on the admin route, and the seeded admin can list users.
+
 ---
 
 ## 10. Commit and push only your folder
@@ -712,6 +757,8 @@ Each folder has its own GitHub Actions workflow:
 - `.github/workflows/ci-cd-fastapi.yml` runs on a push to any branch only when files in `fastapi/` (or that workflow file) change.
 
 When you push only your chosen folder, only that folder's workflow runs. The other one does not run.
+
+Each test job starts its own MongoDB service in GitHub Actions, so you do not need to add a database secret for tests.
 
 Inside the workflow, each test area is a separate job, in this order:
 
@@ -771,8 +818,10 @@ The `.node-version` and `.python-version` files in each folder tell Render which
 | `ADMIN_NAME` | Your admin display name, e.g. `Admin User` |
 | `ADMIN_EMAIL` | Your admin login email for the deployed app |
 | `ADMIN_PASSWORD` | A strong admin password |
+| `MONGODB_URI` | Connection string for a hosted MongoDB, e.g. MongoDB Atlas `mongodb+srv://...` |
+| `MONGODB_DB` | Database name for the deployed app, e.g. `ujjwalit_auth` |
 
-Optional variables: `JWT_EXPIRES_IN_SECONDS` (default `3600`) and `DATABASE_PATH` (default `./data/app.db`). Do not set `PORT`; Render provides it automatically.
+Do not use `mongodb://localhost:27017` on Render: the web service has no local MongoDB server. Use a hosted MongoDB and keep its credentials in environment variables, not in code. Optional variable: `JWT_EXPIRES_IN_SECONDS` (default `3600`). Do not set `PORT`; Render provides it automatically.
 
 6. In **Advanced** (or the service settings after creation), set **Auto-Deploy** to **Off**. The GitHub Actions deploy job will trigger deploys after tests pass, so Render should not deploy on its own.
 7. Click **Create Web Service** and wait for the first deploy to finish. It should say **Live**.
@@ -825,7 +874,7 @@ If the `deploy` job fails with `Missing deploy secret`, add `RENDER_DEPLOY_HOOK_
 ### Good to know about Render's free tier
 
 - A free web service sleeps after about 15 minutes without traffic. The next request can take up to about a minute to wake it.
-- The free service uses a temporary local disk. The SQLite file can be lost when Render restarts, redeploys, or sleeps the service. That is fine for this task. For real data, use PostgreSQL (see section 15).
+- Users live in MongoDB, not on Render's disk, so restarts and deploys do not reset them. Make sure `MONGODB_URI` points to a hosted database (see section 15).
 - If you use another host, replace the **Trigger Render deploy** step in your chosen workflow with that host's deploy command, and store its secret with the name that step expects. The test jobs do not change.
 
 ---
@@ -1087,6 +1136,10 @@ The virtual environment is not active, or dependencies are not installed. From `
 
 Or activate the venv first (section 6) and run `python -m pytest -q`.
 
+### Tests or the server say "Could not connect to MongoDB"
+
+MongoDB must be running on `localhost:27017`. On Windows, open **Services**, find **MongoDB**, and click **Start**. Or run `mongod` in a terminal. If MongoDB is elsewhere, set `MONGODB_URI` in your `.env` to the correct connection string. CI starts its own MongoDB, so this error is local only.
+
 ### `npm test` says a module is missing
 
 Run `npm install` inside `express/` first. Make sure your terminal is in the `express/` folder, not the repository root.
@@ -1159,7 +1212,7 @@ The deploy hook only asks Render to start a deploy. Open the Render dashboard an
 
 ### The live URL is slow on the first request
 
-Render's free service sleeps when it is idle. The first request can take up to about a minute. Open `/health` once to wake it, then send the link. If you redeployed, the SQLite data can be reset.
+Render's free service sleeps when it is idle. The first request can take up to about a minute. Open `/health` once to wake it, then send the link. If you redeployed, check that `MONGODB_URI` still points to your hosted database.
 
 ### `cp: command not found` on Windows PowerShell
 
@@ -1171,28 +1224,39 @@ Copy-Item .env.example .env
 
 ---
 
-## 15. PostgreSQL (optional)
+## 15. Database choices (MongoDB / PostgreSQL)
 
-The app uses SQLite by default so the task runs with no database server. Tests also use temporary SQLite databases.
+You may have learned MERN, PERN, FastAPI + MongoDB, or FastAPI + PostgreSQL. This assessment does **not** force a database. The starter uses **MongoDB** because it matches the MERN / FastAPI + Mongo paths. PostgreSQL is provided only as a commented config example and a short note. You do not need to change any database code to finish the task.
 
-If you want to use PostgreSQL for your deployed app, the setup notes are in the comments at the top of these files:
+### MongoDB (used by this starter)
 
-- Express: `express/src/models/userModel.js` (and the SQLite schema in `express/src/db/database.js`)
-- FastAPI: `fastapi/app/models/user_model.py` (and the SQLite schema in `fastapi/app/database.py`)
+1. Start MongoDB locally on `localhost:27017` (or set `MONGODB_URI` in `.env` to your Atlas connection string).
+2. Copy `.env.example` to `.env`. The active lines are:
 
-In short:
+```dotenv
+MONGODB_URI=mongodb://localhost:27017
+MONGODB_DB=ujjwalit_auth
+```
+
+3. Start the app. On first start it creates the `users` collection, a unique index on `email`, and the seeded admin user.
+4. Tests use their own temporary MongoDB database (`tests/helpers.js` for Express, `tests/conftest.py` for FastAPI) and remove it afterwards. They never touch your app database.
+
+Setup notes are in the comments at the top of `express/src/models/userModel.js` and `fastapi/app/models/user_model.py`.
+
+### PostgreSQL (commented example, optional practice)
+
+The `DATABASE_URL` line is commented out in both `.env.example` files. Leave it commented unless you choose PostgreSQL. The steps are in the comments at the top of the same model files:
 
 1. Install the driver: `npm install pg` (Express) or `pip install "psycopg[binary]"` (FastAPI).
-2. Add a PostgreSQL service and a `DATABASE_URL` environment variable.
-3. Create the `users` table (the comments give the exact SQL).
-4. Replace the SQLite connection with a PostgreSQL connection, change `?` placeholders to `$1` (Express) or `%s` (FastAPI), and use `await` in Express.
-5. Seed the admin user the same way `database.js` / `database.py` does.
+2. Uncomment `DATABASE_URL` and add your PostgreSQL service.
+3. Create the `users` table using the SQL in those comments, and seed the admin user the same way `database.js` / `database.py` does.
+4. Change the model queries to match your driver and keep the same public user shape.
 
 Keep these points in mind:
 
-- The provided tests expect SQLite. If you switch the app to PostgreSQL, run tests against SQLite (or update the test helpers yourself) so CI stays green. Do not break the tests to switch databases.
-- SQLite on a Render free service is temporary. PostgreSQL is the better choice if you need data to survive restarts, redeploys, and sleep.
-- Do not commit `DATABASE_URL` or any real password. Use `.env` locally and environment variables on Render and in GitHub secrets.
+- The provided tests use MongoDB. If you switch the app to PostgreSQL, leave the test helpers pointing at MongoDB so CI stays green. Do not change tests to make an implementation pass.
+- On Render, use a hosted MongoDB or PostgreSQL. A `localhost` URI will not work there.
+- Do not commit real credentials. Keep them in `.env` locally and environment variables on Render.
 
 ---
 
@@ -1210,7 +1274,9 @@ Keep these points in mind:
 ### Checklist
 
 - [ ] I chose Express **or** FastAPI, and my git changes are only in that folder.
+- [ ] MongoDB is running locally.
 - [ ] All five test areas pass locally.
+- [ ] I tried the smoke test (Postman or script) against my running server.
 - [ ] My changes are committed and pushed to `main` in my fork.
 - [ ] In GitHub **Actions**, all five test jobs are green.
 - [ ] My Render Web Service is **Live**.

@@ -1,46 +1,66 @@
-// SQLite connection, table creation, and admin seed user.
+// MongoDB connection, users collection, index, and admin seed user.
 //
-// PostgreSQL users: read the setup notes at the top of src/models/userModel.js.
-// The table below is the SQLite version of the users table.
+// The local defaults are MONGODB_URI=mongodb://localhost:27017 and
+// MONGODB_DB=ujjwalit_auth (see .env.example). PostgreSQL is only a commented
+// config example for later practice; this starter does not need a second DB.
+//
+// connect() is lazy: the first database call connects, creates the unique
+// email index, and seeds the admin user. Tests set a different MONGODB_DB name
+// per process, so test runs do not touch the local app database.
 
-const fs = require("node:fs");
-const path = require("node:path");
-const Database = require("better-sqlite3");
+const { MongoClient } = require("mongodb");
 const config = require("../config");
 const { hashPasswordSync } = require("../utils/password");
 
-if (config.databasePath !== ":memory:") {
-  fs.mkdirSync(path.dirname(config.databasePath), { recursive: true });
+let connectionPromise = null;
+
+async function start() {
+  const client = new MongoClient(config.databaseUrl);
+  await client.connect();
+  const database = client.db(config.databaseName);
+  const users = database.collection("users");
+
+  // One account per email address.
+  await users.createIndex({ email: 1 }, { unique: true });
+
+  const existingAdmin = await users.findOne({ email: config.adminEmail });
+  if (!existingAdmin) {
+    const last = await users.find({}).sort({ id: -1 }).limit(1).next();
+    await users.insertOne({
+      id: last ? Number(last.id) + 1 : 1,
+      name: config.adminName,
+      email: config.adminEmail,
+      password_hash: hashPasswordSync(config.adminPassword),
+      role: "admin",
+      created_at: new Date().toISOString(),
+    });
+  }
+
+  return { client, users };
 }
 
-const db = new Database(config.databasePath);
-
-db.exec(`
-  CREATE TABLE IF NOT EXISTS users (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    name TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
-    created_at TEXT NOT NULL
-  )
-`);
-
-function seedAdminUser() {
-  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(config.adminEmail);
-  if (existing) return;
-
-  db.prepare(
-    "INSERT INTO users (name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)"
-  ).run(
-    config.adminName,
-    config.adminEmail,
-    hashPasswordSync(config.adminPassword),
-    "admin",
-    new Date().toISOString()
-  );
+function connect() {
+  if (!connectionPromise) {
+    connectionPromise = start().catch((error) => {
+      connectionPromise = null; // allow a retry after MongoDB starts
+      throw error;
+    });
+  }
+  return connectionPromise;
 }
 
-seedAdminUser();
+// Models call this to get the collection. Await it: the first call connects.
+async function getCollection() {
+  return (await connect()).users;
+}
 
-module.exports = db;
+// Used by the test helpers to remove the temporary test database at the end.
+async function dropDatabase() {
+  if (!connectionPromise) return;
+  const { client } = await connectionPromise;
+  await client.db(config.databaseName).dropDatabase();
+  await client.close();
+  connectionPromise = null;
+}
+
+module.exports = { connect, getCollection, dropDatabase };

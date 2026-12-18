@@ -22,17 +22,12 @@ def _to_int(value: str | None, fallback: int) -> int:
         return fallback
 
 
-def _resolve_database_path(raw_path: str) -> str:
-    if raw_path == ":memory:":
-        return raw_path
-    path = Path(raw_path)
-    return str(path if path.is_absolute() else (BASE_DIR / path).resolve())
-
-
 class Settings:
     def __init__(self) -> None:
         self.port = _to_int(os.getenv("PORT"), 8000)
-        self.database_path = _resolve_database_path(os.getenv("DATABASE_PATH", "./data/app.db"))
+        # Local MongoDB is the default. Tests set their own MONGODB_DB name.
+        self.database_url = os.getenv("MONGODB_URI", "mongodb://localhost:27017")
+        self.database_name = os.getenv("MONGODB_DB", "ujjwalit_auth")
         self.jwt_secret = os.getenv("JWT_SECRET", "dev-only-change-me")
         self.jwt_algorithm = "HS256"
         self.jwt_expires_in_seconds = _to_int(os.getenv("JWT_EXPIRES_IN_SECONDS"), 3600)

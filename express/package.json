@@ -2,7 +2,7 @@
   "name": "ujjwalit-auth-express",
   "version": "1.0.0",
   "private": true,
-  "description": "Backend authentication and authorization starter task (Express + SQLite).",
+  "description": "Backend authentication and authorization starter task (Express + MongoDB).",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -14,9 +14,9 @@
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.2.0",
     "express": "^5.3.0",
-    "jsonwebtoken": "^9.0.3"
+    "jsonwebtoken": "^9.0.3",
+    "mongodb": "^7.10.1"
   },
   "devDependencies": {
     "supertest": "^7.3.2"
