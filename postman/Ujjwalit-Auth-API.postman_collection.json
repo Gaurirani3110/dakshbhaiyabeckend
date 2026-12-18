@@ -9,8 +9,8 @@
     { "key": "userEmail", "value": "smoke@example.com" },
     { "key": "password", "value": "Passw0rd!" },
     { "key": "userToken", "value": "" },
-    { "key": "adminEmail", "value": "admin@example.com" },
-    { "key": "adminPassword", "value": "Admin@12345" },
+    { "key": "adminEmail", "value": "admin@test.com" },
+    { "key": "adminPassword", "value": "Admin@4321" },
     { "key": "adminToken", "value": "" }
   ],
   "item": [

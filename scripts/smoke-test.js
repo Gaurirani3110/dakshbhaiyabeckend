@@ -20,8 +20,8 @@ function flag(name, fallback) {
   return found ? found.slice(prefix.length) : fallback;
 }
 
-const adminEmail = flag("admin-email", process.env.ADMIN_EMAIL || "admin@example.com");
-const adminPassword = flag("admin-password", process.env.ADMIN_PASSWORD || "Admin@12345");
+const adminEmail = flag("admin-email", process.env.ADMIN_EMAIL || "admin@test.com");
+const adminPassword = flag("admin-password", process.env.ADMIN_PASSWORD || "Admin@4321");
 const email = `smoke.${Date.now()}@example.com`;
 const password = "Passw0rd!";
 

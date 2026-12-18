@@ -1,9 +1,6 @@
 // MongoDB connection, users collection, index, and admin seed user.
 //
 // The local defaults are MONGODB_URI=mongodb://localhost:27017 and
-// MONGODB_DB=ujjwalit_auth (see .env.example). PostgreSQL is only a commented
-// config example for later practice; this starter does not need a second DB.
-//
 // connect() is lazy: the first database call connects, creates the unique
 // email index, and seeds the admin user. Tests set a different MONGODB_DB name
 // per process, so test runs do not touch the local app database.

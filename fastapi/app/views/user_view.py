@@ -2,11 +2,15 @@
 
 
 def present_user(user: dict) -> dict:
-    # TODO: return {"id": ..., "name": ..., "email": ..., "role": ..., "created_at": ...}
-    return {}
+    return {
+        "id": int(user["id"]),
+        "name": user["name"],
+        "email": user["email"],
+        "role": user["role"],
+        "created_at": user["created_at"].isoformat(),
+    }
 
 
 def present_user_list(users: list[dict]) -> dict:
-    # TODO: return {"users": [present_user(user) for user in users]}
-    return {"users": []}
+    return {"users": [present_user(user) for user in users]}
 

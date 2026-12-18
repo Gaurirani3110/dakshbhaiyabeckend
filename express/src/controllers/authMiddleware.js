@@ -5,13 +5,9 @@ const { verifyToken } = require("../fixed/token");
 
 async function authenticate(req, res, next) {
   try {
-    // TODO: read Authorization header ("Bearer <token>")
-    // TODO: verify token with verifyToken(token)
-    // TODO: load user from DB with User.findById(payload.sub)
-    // TODO: if missing/invalid return res.status(401).json({ error: "..." })
-    // req.user = user;
-    // return next();
-
+    // TODO: read a Bearer token, verifyToken, then load its user with User.findById.
+    // TODO: return 401 for missing/invalid tokens or missing users.
+    // TODO: attach the user to req.user and call next().
     return res.status(501).json({ error: "Not implemented: authenticate" });
   } catch (err) {
     // Invalid/expired token should return 401, not 500.
@@ -20,9 +16,7 @@ async function authenticate(req, res, next) {
 }
 
 function requireAdmin(req, res, next) {
-  // TODO: if req.user.role is "admin" call next()
-  // TODO: otherwise return res.status(403).json({ error: "Admin access required" })
-
+  // TODO: call next() for an admin; otherwise return 403.
   return res.status(501).json({ error: "Not implemented: requireAdmin" });
 }
 

@@ -3,7 +3,7 @@
 const express = require("express");
 const router = express.Router();
 
-// TODO: uncomment these lines
+// TODO: connect each endpoint to its controller; protect /me with authenticate.
 // const authController = require("../controllers/authController");
 // const { authenticate } = require("../controllers/authMiddleware");
 //

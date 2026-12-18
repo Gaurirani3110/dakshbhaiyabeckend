@@ -4,6 +4,7 @@
 
 const express = require("express");
 const apiRoutes = require("../routes");
+const errorHandler = require("./errorHandler");
 
 const app = express();
 
@@ -22,13 +23,6 @@ app.use((req, res) => {
 });
 
 // Error handler. Express 5 also sends rejected async handlers here.
-app.use((err, req, res, next) => {
-  if (err && (err.type === "entity.parse.failed" || err instanceof SyntaxError)) {
-    return res.status(400).json({ error: "Invalid JSON body" });
-  }
-  console.error(err);
-  if (res.headersSent) return next(err);
-  return res.status(500).json({ error: "Internal server error" });
-});
+app.use(errorHandler);
 
 module.exports = app;

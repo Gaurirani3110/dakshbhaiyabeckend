@@ -3,7 +3,7 @@
 const express = require("express");
 const router = express.Router();
 
-// TODO: uncomment these lines
+// TODO: connect the controller after authenticate and requireAdmin, in that order.
 // const adminController = require("../controllers/adminController");
 // const { authenticate, requireAdmin } = require("../controllers/authMiddleware");
 //

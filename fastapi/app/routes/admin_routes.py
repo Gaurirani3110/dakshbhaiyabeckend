@@ -4,8 +4,8 @@ from fastapi import APIRouter
 
 router = APIRouter()
 
-# TODO: uncomment this block
-# from pymongo.collection import Collection
+# TODO: connect this endpoint to its controller and authentication/admin dependencies
+# from psycopg import Connection
 #
 # from fastapi import Depends
 #
@@ -16,7 +16,7 @@ router = APIRouter()
 # @router.get("/users")
 # def list_users(
 #     current_admin: dict = Depends(require_admin),
-#     db: Collection = Depends(get_db),
+#     db: Connection = Depends(get_db),
 # ):
 #     return admin_controller.list_users(db, current_admin)
 

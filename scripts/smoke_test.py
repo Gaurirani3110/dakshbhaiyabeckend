@@ -57,8 +57,8 @@ def check(name, ok, detail):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base_url", nargs="?", default="http://localhost:3000")
-    parser.add_argument("--admin-email", default=os.getenv("ADMIN_EMAIL", "admin@example.com"))
-    parser.add_argument("--admin-password", default=os.getenv("ADMIN_PASSWORD", "Admin@12345"))
+    parser.add_argument("--admin-email", default=os.getenv("ADMIN_EMAIL", "admin@test.com"))
+    parser.add_argument("--admin-password", default=os.getenv("ADMIN_PASSWORD", "Admin@4321"))
     args = parser.parse_args()
 
     base_url = args.base_url.rstrip("/")

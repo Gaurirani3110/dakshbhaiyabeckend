@@ -1,7 +1,4 @@
-name: FastAPI CI/CD
-
-# Runs only when the fastapi folder (or this workflow) changes.
-# Each test area is a separate job so a failed job name shows exactly what failed.
+name: FastAPI authentication checks
 
 on:
   push:
@@ -23,111 +20,131 @@ defaults:
 
 jobs:
   test-health:
-    name: FastAPI - health
+    name: FastAPI / health
     runs-on: ubuntu-latest
-    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
     services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ujjwalit_auth
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ujjwalit_auth"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ujjwalit_auth
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fastapi/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest tests/test_health.py -q
 
   test-register:
-    name: FastAPI - register
+    name: FastAPI / register
     runs-on: ubuntu-latest
-    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
     services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ujjwalit_auth
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ujjwalit_auth"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ujjwalit_auth
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fastapi/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest tests/test_register.py -q
 
   test-login:
-    name: FastAPI - login
+    name: FastAPI / login
     runs-on: ubuntu-latest
-    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
     services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ujjwalit_auth
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ujjwalit_auth"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ujjwalit_auth
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fastapi/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest tests/test_login.py -q
 
-  test-me:
-    name: FastAPI - me (authentication)
+  test-profile:
+    name: FastAPI / profile (authentication)
     runs-on: ubuntu-latest
-    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
     services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ujjwalit_auth
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ujjwalit_auth"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ujjwalit_auth
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fastapi/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest tests/test_me.py -q
 
   test-admin:
-    name: FastAPI - admin (authorization)
+    name: FastAPI / admin (authorization)
     runs-on: ubuntu-latest
-    # The tests connect to MongoDB at localhost:27017; start a fresh one per job.
     services:
-      mongo:
-        image: mongo:7
-        ports:
-          - 27017:27017
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: ujjwalit_auth
+        ports: [5432:5432]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d ujjwalit_auth"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/ujjwalit_auth
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: fastapi/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest tests/test_admin.py -q
-
-  deploy:
-    name: FastAPI - deploy to Render
-    needs: [test-health, test-register, test-login, test-me, test-admin]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check Render deploy hook secret
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: |
-          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
-            echo "::error title=Missing deploy secret::Add RENDER_DEPLOY_HOOK_URL in your GitHub repo under Settings > Secrets and variables > Actions. See README section 'Deploy (CD)'."
-            exit 1
-          fi
-
-      - name: Trigger Render deploy
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
-        run: curl --fail --silent --show-error --output /dev/null "$RENDER_DEPLOY_HOOK_URL"
-
-      - name: Reminder
-        run: |
-          echo "Deploy triggered. Wait for Render to show 'Live', open https://<your-service>.onrender.com/health,"
-          echo "then send your repository link and live link in the WhatsApp group."
