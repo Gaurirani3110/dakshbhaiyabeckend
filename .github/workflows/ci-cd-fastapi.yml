@@ -1,0 +1,104 @@
+name: FastAPI CI/CD
+
+# Runs only when the fastapi folder (or this workflow) changes.
+# Each test area is a separate job so a failed job name shows exactly what failed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fastapi/**"
+      - ".github/workflows/ci-cd-fastapi.yml"
+  pull_request:
+    paths:
+      - "fastapi/**"
+      - ".github/workflows/ci-cd-fastapi.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: fastapi
+
+jobs:
+  test-health:
+    name: FastAPI - health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests/test_health.py -q
+
+  test-register:
+    name: FastAPI - register
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests/test_register.py -q
+
+  test-login:
+    name: FastAPI - login
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests/test_login.py -q
+
+  test-me:
+    name: FastAPI - me (authentication)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests/test_me.py -q
+
+  test-admin:
+    name: FastAPI - admin (authorization)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - run: pytest tests/test_admin.py -q
+
+  deploy:
+    name: FastAPI - deploy to Render
+    needs: [test-health, test-register, test-login, test-me, test-admin]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Render deploy hook secret
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error title=Missing deploy secret::Add RENDER_DEPLOY_HOOK_URL in your GitHub repo under Settings > Secrets and variables > Actions. See README section 'Deploy (CD)'."
+            exit 1
+          fi
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --output /dev/null "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Reminder
+        run: |
+          echo "Deploy triggered. Wait for Render to show 'Live', open https://<your-service>.onrender.com/health,"
+          echo "then send your repository link and live link in the WhatsApp group."

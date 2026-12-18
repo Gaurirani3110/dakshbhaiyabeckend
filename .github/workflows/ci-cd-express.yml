@@ -1,0 +1,114 @@
+name: Express CI/CD
+
+# Runs only when the express folder (or this workflow) changes.
+# Each test area is a separate job so a failed job name shows exactly what failed.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "express/**"
+      - ".github/workflows/ci-cd-express.yml"
+  pull_request:
+    paths:
+      - "express/**"
+      - ".github/workflows/ci-cd-express.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: express
+
+jobs:
+  test-health:
+    name: Express - health
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: express/package-lock.json
+      - run: npm ci
+      - run: npm test -- tests/health.test.js
+
+  test-register:
+    name: Express - register
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: express/package-lock.json
+      - run: npm ci
+      - run: npm test -- tests/register.test.js
+
+  test-login:
+    name: Express - login
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: express/package-lock.json
+      - run: npm ci
+      - run: npm test -- tests/login.test.js
+
+  test-me:
+    name: Express - me (authentication)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: express/package-lock.json
+      - run: npm ci
+      - run: npm test -- tests/me.test.js
+
+  test-admin:
+    name: Express - admin (authorization)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: express/package-lock.json
+      - run: npm ci
+      - run: npm test -- tests/admin.test.js
+
+  deploy:
+    name: Express - deploy to Render
+    needs: [test-health, test-register, test-login, test-me, test-admin]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Render deploy hook secret
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::error title=Missing deploy secret::Add RENDER_DEPLOY_HOOK_URL in your GitHub repo under Settings > Secrets and variables > Actions. See README section 'Deploy (CD)'."
+            exit 1
+          fi
+
+      - name: Trigger Render deploy
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl --fail --silent --show-error --output /dev/null "$RENDER_DEPLOY_HOOK_URL"
+
+      - name: Reminder
+        run: |
+          echo "Deploy triggered. Wait for Render to show 'Live', open https://<your-service>.onrender.com/health,"
+          echo "then send your repository link and live link in the WhatsApp group."
