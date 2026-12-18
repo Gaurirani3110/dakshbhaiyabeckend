@@ -14,27 +14,59 @@ const { hashPasswordSync } = require("../utils/password");
 
 let connectionPromise = null;
 
+// One account per email address. If old data has duplicates, keep the first
+// one per email so the index can still be created.
+async function ensureUniqueEmailIndex(users) {
+  try {
+    await users.createIndex({ email: 1 }, { unique: true });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    const groups = await users
+      .aggregate([
+        { $sort: { id: 1 } },
+        { $group: { _id: "$email", ids: { $push: "$_id" } } },
+        { $match: { "ids.1": { $exists: true } } },
+      ])
+      .toArray();
+    for (const group of groups) {
+      await users.deleteMany({ _id: { $in: group.ids.slice(1) } });
+    }
+    await users.createIndex({ email: 1 }, { unique: true });
+  }
+}
+
+// Upsert avoids a duplicate admin when two servers start at the same time.
+async function seedAdminUser(users) {
+  const last = await users.find({}).sort({ id: -1 }).limit(1).next();
+  try {
+    await users.updateOne(
+      { email: config.adminEmail },
+      {
+        $setOnInsert: {
+          id: last ? Number(last.id) + 1 : 1,
+          name: config.adminName,
+          email: config.adminEmail,
+          password_hash: hashPasswordSync(config.adminPassword),
+          role: "admin",
+          created_at: new Date().toISOString(),
+        },
+      },
+      { upsert: true }
+    );
+  } catch (error) {
+    // Another process seeded the same admin first. That is fine.
+    if (error.code !== 11000) throw error;
+  }
+}
+
 async function start() {
   const client = new MongoClient(config.databaseUrl);
   await client.connect();
   const database = client.db(config.databaseName);
   const users = database.collection("users");
 
-  // One account per email address.
-  await users.createIndex({ email: 1 }, { unique: true });
-
-  const existingAdmin = await users.findOne({ email: config.adminEmail });
-  if (!existingAdmin) {
-    const last = await users.find({}).sort({ id: -1 }).limit(1).next();
-    await users.insertOne({
-      id: last ? Number(last.id) + 1 : 1,
-      name: config.adminName,
-      email: config.adminEmail,
-      password_hash: hashPasswordSync(config.adminPassword),
-      role: "admin",
-      created_at: new Date().toISOString(),
-    });
-  }
+  await ensureUniqueEmailIndex(users);
+  await seedAdminUser(users);
 
   return { client, users };
 }

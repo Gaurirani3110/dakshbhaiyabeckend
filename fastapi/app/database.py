@@ -11,6 +11,7 @@ local app database.
 from datetime import datetime, timezone
 
 from pymongo import ASCENDING, MongoClient
+from pymongo.errors import DuplicateKeyError
 
 from app.config import settings
 from app.utils.security import hash_password
@@ -19,8 +20,25 @@ client = MongoClient(settings.database_url)
 db = client[settings.database_name]
 users_collection = db["users"]
 
-# One account per email address.
-users_collection.create_index([("email", ASCENDING)], unique=True)
+
+def ensure_unique_email_index() -> None:
+    """One account per email. Keep the first document if old data has duplicates."""
+    try:
+        users_collection.create_index([("email", ASCENDING)], unique=True)
+    except DuplicateKeyError:
+        groups = users_collection.aggregate(
+            [
+                {"$sort": {"id": 1}},
+                {"$group": {"_id": "$email", "ids": {"$push": "$_id"}}},
+                {"$match": {"ids.1": {"$exists": True}}},
+            ]
+        )
+        for group in groups:
+            users_collection.delete_many({"_id": {"$in": group["ids"][1:]}})
+        users_collection.create_index([("email", ASCENDING)], unique=True)
+
+
+ensure_unique_email_index()
 
 
 def get_db():
@@ -29,21 +47,26 @@ def get_db():
 
 
 def init_db() -> None:
-    if users_collection.find_one({"email": settings.admin_email}) is not None:
-        return
-
-    last = users_collection.find().sort("id", -1).limit(1)
-    last_user = next(last, None)
-    users_collection.insert_one(
-        {
-            "id": int(last_user["id"]) + 1 if last_user else 1,
-            "name": settings.admin_name,
-            "email": settings.admin_email,
-            "password_hash": hash_password(settings.admin_password),
-            "role": "admin",
-            "created_at": datetime.now(timezone.utc).isoformat(),
-        }
-    )
+    # Upsert avoids a duplicate admin when two servers start at the same time.
+    last_user = next(users_collection.find().sort("id", -1).limit(1), None)
+    try:
+        users_collection.update_one(
+            {"email": settings.admin_email},
+            {
+                "$setOnInsert": {
+                    "id": int(last_user["id"]) + 1 if last_user else 1,
+                    "name": settings.admin_name,
+                    "email": settings.admin_email,
+                    "password_hash": hash_password(settings.admin_password),
+                    "role": "admin",
+                    "created_at": datetime.now(timezone.utc).isoformat(),
+                }
+            },
+            upsert=True,
+        )
+    except DuplicateKeyError:
+        # Another process seeded the same admin first. That is fine.
+        pass
 
 
 init_db()

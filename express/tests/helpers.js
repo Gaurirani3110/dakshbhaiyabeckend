@@ -9,7 +9,7 @@ const { after } = require("node:test");
 process.env.NODE_ENV = "test";
 // Each test file runs in its own process with its own MongoDB database.
 // MONGODB_URI stays on the local default from config.js.
-process.env.MONGODB_DB = `ujjwalit-express-test-${process.pid}-${crypto.randomUUID()}`;
+process.env.MONGODB_DB = `ujjwalit-express-test-${process.pid}-${crypto.randomBytes(6).toString("hex")}`;
 process.env.JWT_SECRET = "test-secret-key-at-least-32-characters-long";
 process.env.JWT_EXPIRES_IN_SECONDS = "3600";
 process.env.ADMIN_NAME = "Admin User";
