@@ -71,7 +71,7 @@ Repo files cannot block a push by themselves. Use GitHub permissions:
 | `test-admin` | `tests/admin.test.js` / `tests/test_admin.py` |
 
 - Job display names are `Express - register`, `FastAPI - register`, and so on, so a failing job shows the failing test area.
-- The `deploy` job needs all five test jobs. It runs on a push to `main` or a manual run on `main`; it is skipped on pull requests.
+- Push and pull-request events run the test jobs on any branch. The `deploy` job needs all five test jobs and runs only on a push to `main` or a manual run on `main`; it is skipped on pull requests and on other branches.
 - Workflows run on Node 22 and Python 3.12. The Express test job uses `npm ci` with the committed `package-lock.json`. The FastAPI job installs `requirements-dev.txt`.
 
 ## Deploy (CD) setup each candidate needs

@@ -5,7 +5,6 @@ name: Express CI/CD
 
 on:
   push:
-    branches: [main]
     paths:
       - "express/**"
       - ".github/workflows/ci-cd-express.yml"

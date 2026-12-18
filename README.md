@@ -708,10 +708,10 @@ Then commit and push again.
 
 Each folder has its own GitHub Actions workflow:
 
-- `.github/workflows/ci-cd-express.yml` runs only when files in `express/` (or that workflow file) change.
-- `.github/workflows/ci-cd-fastapi.yml` runs only when files in `fastapi/` (or that workflow file) change.
+- `.github/workflows/ci-cd-express.yml` runs on a push to any branch only when files in `express/` (or that workflow file) change.
+- `.github/workflows/ci-cd-fastapi.yml` runs on a push to any branch only when files in `fastapi/` (or that workflow file) change.
 
-When you push only your chosen folder to `main`, only that folder's workflow runs. The other one does not run.
+When you push only your chosen folder, only that folder's workflow runs. The other one does not run.
 
 Inside the workflow, each test area is a separate job, in this order:
 
@@ -731,7 +731,7 @@ How to see the results:
 3. Click the latest workflow run.
 4. Check the job list on the left.
 
-The `deploy` job waits for all five test jobs. It runs only on a push to `main` (or a manual run on `main`). It is skipped on pull requests.
+The `deploy` job waits for all five test jobs. It runs only on a push to `main` (or a manual run on `main`). It is skipped on pull requests and on pushes to other branches.
 
 Pull requests also run the test jobs for the changed folder. You do not need to open a pull request to Ujjwalit's repository.
 
@@ -1136,9 +1136,9 @@ curl.exe -i http://localhost:3000/api/auth/me -H "Authorization: Bearer PASTE_TO
 
 ### CI workflow did not run after my push
 
-- Check that you pushed to `main` in **your fork**. Pushes to other branches do not trigger the workflows.
-- Check that your commit changes files inside `express/` (for Express) or `fastapi/` (for FastAPI). Changes only to the README do not trigger either workflow.
-- Open your fork → **Actions**. A workflow that did not run is not listed there; check that the files reached GitHub with `git log --stat -1`.
+- Check that your push contains a commit that changes files inside `express/` (for Express) or `fastapi/` (for FastAPI). Changes only to the README do not trigger either workflow.
+- Open your fork → **Actions**. A workflow that did not run is not listed there; check that the files reached GitHub with `git log --stat -1` and `git status`.
+- If you pushed to a branch other than `main`, the test jobs still run, but the `deploy` job is skipped. Merge or push to `main` to deploy.
 
 ### CI runs the other workflow too
 
