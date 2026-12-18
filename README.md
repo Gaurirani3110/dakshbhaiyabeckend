@@ -36,7 +36,7 @@ Your job is to connect the routes and write the controller, view, and auth-check
 12. [Deploy (CD) on Render](#12-deploy-cd-on-render)
 13. [Final step: send the links in the WhatsApp group](#13-final-step-send-the-links-in-the-whatsapp-group)
 14. [Common errors and fixes](#14-common-errors-and-fixes)
-15. [Database choices (MongoDB / PostgreSQL)](#15-database-choices-mongodb--postgresql)
+15. [Database choices (MongoDB and PostgreSQL)](#15-database-choices-mongodb-and-postgresql)
 16. [Rules and submission checklist](#16-rules-and-submission-checklist)
 
 ---
@@ -65,46 +65,152 @@ This task practices:
 
 ```
 .
-├── README.md                     <- this file
-├── MAINTAINER.md                 <- notes for the Ujjwalit team
+├── README.md                          <- this file (read it first)
+├── MAINTAINER.md                      <- notes for the Ujjwalit team
+├── .gitignore                         <- keeps .env, dependencies, and caches out of Git
 ├── .github/workflows/
-│   ├── ci-cd-express.yml         <- CI + CD for express/
-│   └── ci-cd-fastapi.yml         <- CI + CD for fastapi/
-├── scripts/                      <- simple smoke test for either running server
-├── postman/                      <- importable collection to try every route
-├── express/                      <- choose this folder OR fastapi/
-│   ├── package.json
-│   ├── .env.example
-│   ├── server.js
+│   ├── ci-cd-express.yml              <- Express test jobs + deploy
+│   └── ci-cd-fastapi.yml              <- FastAPI test jobs + deploy
+├── scripts/
+│   ├── smoke-test.js                  <- Node smoke test for a running server
+│   └── smoke_test.py                  <- Python smoke test for a running server
+├── postman/
+│   └── Ujjwalit-Auth-API.postman_collection.json  <- importable route collection
+├── express/                           <- choose this folder OR fastapi/
+│   ├── .env.example                   <- copy to .env; never commit .env
+│   ├── .node-version                  <- Node version used by Render
+│   ├── package.json                   <- dependencies and npm scripts
+│   ├── package-lock.json              <- exact dependency versions
+│   ├── server.js                      <- starts the HTTP server
 │   ├── src/
-│   │   ├── app.js
-│   │   ├── config.js
-│   │   ├── db/database.js
-│   │   ├── models/userModel.js
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── middleware/authMiddleware.js
-│   │   ├── views/userView.js
-│   │   └── utils/
+│   │   ├── app.js                     <- Express wiring and /health
+│   │   ├── config.js                  <- reads .env / environment variables
+│   │   ├── db/database.js             <- MongoDB connection and admin seed
+│   │   ├── models/userModel.js        <- user database queries
+│   │   ├── routes/index.js            <- mounts the two routers at /api
+│   │   ├── routes/authRoutes.js       <- TODO: register, login, me
+│   │   ├── routes/adminRoutes.js      <- TODO: admin users
+│   │   ├── controllers/authController.js   <- TODO: auth logic
+│   │   ├── controllers/adminController.js  <- TODO: admin logic
+│   │   ├── middleware/authMiddleware.js    <- TODO: Bearer token + role checks
+│   │   ├── views/userView.js          <- TODO: safe output shape
+│   │   └── utils/password.js, token.js     <- bcrypt + JWT helpers (done)
 │   └── tests/
-└── fastapi/                      <- choose this folder OR express/
-    ├── requirements.txt
-    ├── requirements-dev.txt
-    ├── .env.example
+│       ├── helpers.js                 <- test setup and MongoDB helpers (read only)
+│       ├── health.test.js             <- 1 test
+│       ├── register.test.js           <- 6 tests
+│       ├── login.test.js              <- 5 tests
+│       ├── me.test.js                 <- 8 tests
+│       └── admin.test.js              <- 5 tests
+└── fastapi/                           <- choose this folder OR express/
+    ├── .env.example                   <- copy to .env; never commit .env
+    ├── .python-version                <- Python version used by Render
+    ├── requirements.txt               <- runtime packages
+    ├── requirements-dev.txt           <- pytest / HTTP test packages
     ├── app/
-    │   ├── main.py
-    │   ├── config.py
-    │   ├── database.py
-    │   ├── models/
-    │   ├── routes/
-    │   ├── controllers/
-    │   ├── middleware/auth_dependencies.py
-    │   ├── views/user_view.py
-    │   └── utils/
+    │   ├── main.py                    <- FastAPI wiring and /health
+    │   ├── config.py                  <- reads .env / environment variables
+    │   ├── database.py                <- MongoDB connection and admin seed
+    │   ├── models/user.py             <- request body shapes
+    │   ├── models/user_model.py       <- user database queries
+    │   ├── routes/auth_routes.py      <- TODO: register, login, me
+    │   ├── routes/admin_routes.py     <- TODO: admin users
+    │   ├── controllers/auth_controller.py   <- TODO: auth logic
+    │   ├── controllers/admin_controller.py  <- TODO: admin logic
+    │   ├── middleware/auth_dependencies.py  <- TODO: Bearer token + role checks
+    │   ├── views/user_view.py         <- TODO: safe output shape
+    │   ├── utils/security.py          <- bcrypt + JWT helpers (done)
+    │   └── __init__.py files          <- package markers (leave alone)
     └── tests/
+        ├── conftest.py                <- test setup and MongoDB helpers (read only)
+        ├── support.py                 <- shared test data / token helper (read only)
+        ├── test_health.py             <- 1 test
+        ├── test_register.py           <- 6 tests
+        ├── test_login.py              <- 5 tests
+        ├── test_me.py                 <- 8 tests
+        └── test_admin.py              <- 5 tests
 ```
 
 Files with `TODO (candidate)` are the files you must change. Other files are already complete.
+
+### File-by-file guide
+
+Use this as a map. **Change** means the file is part of your task. **Read only** means it is already complete — read it to learn the contract, but do not edit it to make a test pass. **If needed** means you only touch it for local config, PostgreSQL practice, or deployment.
+
+#### Shared root files
+
+| File | What it does | What you do |
+| --- | --- | --- |
+| `README.md` | These instructions, the API contract, and the checklist. | Read only. Keep it open while you work. |
+| `MAINTAINER.md` | Notes for the Ujjwalit team about workflows and deployment. | Read only. |
+| `.gitignore` | Prevents `.env`, `node_modules/`, `.venv/`, and caches from being committed. | Read only. Do not remove entries. |
+| `.github/workflows/ci-cd-express.yml` | Runs five Express test jobs on every push; deploys from `main` when they pass. | Read only for the task. See section 15 if you choose PostgreSQL in CI. |
+| `.github/workflows/ci-cd-fastapi.yml` | Same, for FastAPI. | Read only for the task. See section 15 if you choose PostgreSQL in CI. |
+| `scripts/smoke-test.js` | Sends 11 real HTTP requests to a running server (Node, no extra install). | Run only. Read it to see the checks. |
+| `scripts/smoke_test.py` | Same smoke test in Python's standard library. | Run only. Read it to see the checks. |
+| `postman/Ujjwalit-Auth-API.postman_collection.json` | Nine requests in order, with tokens saved into Postman variables. | Import it and set `baseUrl`. Do not edit the file. |
+
+#### Express files (`express/`)
+
+| File | What it does | What you do |
+| --- | --- | --- |
+| `.env.example` | Template for port, MongoDB URL, JWT secret, and seeded admin. | **If needed:** copy to `.env` and change local values. Never commit `.env`. |
+| `.node-version` | Tells Render which Node version to use. | Read only. |
+| `package.json` | Lists `express`, `mongodb`, `bcryptjs`, `jsonwebtoken`, and the `start` / `dev` / `test` scripts. | Read only for the task. Add `pg` here only for PostgreSQL practice. |
+| `package-lock.json` | Locks exact package versions. | Generated by `npm install`; never hand-edit. Commit it if you add a dependency. |
+| `server.js` | Waits for MongoDB, then starts the server and prints the local URLs. | Read only. This is the file `npm start` runs. |
+| `src/app.js` | Creates the Express app, serves `/health`, mounts `/api`, handles JSON errors. | Read only. |
+| `src/config.js` | Reads `.env` and supplies defaults such as port `3000` and MongoDB URI. | Read only. Change `.env`, not this file. |
+| `src/db/database.js` | Connects to MongoDB, creates the unique-email index, and seeds the admin user. | Read only for MongoDB. See section 15 if you switch to PostgreSQL. |
+| `src/models/userModel.js` | Complete MongoDB queries: find by id/email, create, list all. | Read only for MongoDB. Contains commented PostgreSQL notes. |
+| `src/routes/index.js` | Mounts auth routes at `/api/auth` and admin routes at `/api/admin`. | Read only. |
+| `src/routes/authRoutes.js` | Empty router for `POST /register`, `POST /login`, `GET /me`. | **Change:** uncomment the example block. |
+| `src/routes/adminRoutes.js` | Empty router for `GET /users`. | **Change:** uncomment the example block. |
+| `src/controllers/authController.js` | Stubs for `register`, `login`, `me` with numbered steps. | **Change:** implement the logic. |
+| `src/controllers/adminController.js` | Stub for `listUsers`. | **Change:** call the model and view. |
+| `src/middleware/authMiddleware.js` | Stubs for `authenticate` and `requireAdmin`. | **Change:** verify Bearer tokens and check the database role. |
+| `src/views/userView.js` | Stubs for `presentUser` and `presentUserList`. | **Change:** return only public fields. |
+| `src/utils/password.js` | Ready bcrypt helpers (`hashPassword`, `verifyPassword`). | Read only. Call them from controllers. |
+| `src/utils/token.js` | Ready JWT helpers (`signToken`, `verifyToken`). | Read only. Call them from controllers/middleware. |
+| `tests/helpers.js` | Starts the app with a unique MongoDB test database and exports request helpers. | Read only. Never edit to make a test pass. |
+| `tests/health.test.js` | Checks `GET /health`. Already passes. | Read only. |
+| `tests/register.test.js` | Six register tests, including hashing and validation. | Read only. Use it as the register spec. |
+| `tests/login.test.js` | Five login tests, including JWT claims. | Read only. Use it as the login spec. |
+| `tests/me.test.js` | Eight token/authentication tests. | Read only. Use it as the `me` spec. |
+| `tests/admin.test.js` | Five role/authorization tests. | Read only. Use it as the admin spec. |
+
+#### FastAPI files (`fastapi/`)
+
+| File | What it does | What you do |
+| --- | --- | --- |
+| `.env.example` | Template for port, MongoDB URL, JWT secret, and seeded admin. | **If needed:** copy to `.env` and change local values. Never commit `.env`. |
+| `.python-version` | Tells Render which Python version to use. | Read only. |
+| `requirements.txt` | Runtime packages: FastAPI, uvicorn, PyJWT, bcrypt, dotenv, pymongo. | Read only for the task. Add `psycopg[binary]` only for PostgreSQL practice. |
+| `requirements-dev.txt` | Adds pytest and the HTTP client packages used by tests. | Read only for the task. |
+| `app/main.py` | Creates the FastAPI app, serves `/health`, mounts routers, formats errors. | Read only. |
+| `app/config.py` | Reads `.env` and supplies defaults such as port `8000` and MongoDB URI. | Read only. Change `.env`, not this file. |
+| `app/database.py` | Connects to MongoDB, creates the unique-email index, seeds admin, provides `get_db`. | Read only for MongoDB. See section 15 if you switch to PostgreSQL. |
+| `app/models/user.py` | Pydantic request shapes for register and login. | Read only. FastAPI validates these before your controller runs. |
+| `app/models/user_model.py` | Complete MongoDB queries: find by id/email, create, list all. | Read only for MongoDB. Contains commented PostgreSQL notes. |
+| `app/routes/auth_routes.py` | Empty router for `POST /register`, `POST /login`, `GET /me`. | **Change:** uncomment the example block. |
+| `app/routes/admin_routes.py` | Empty router for `GET /users`. | **Change:** uncomment the example block. |
+| `app/controllers/auth_controller.py` | Stubs for `register`, `login`, `me` with numbered steps. | **Change:** implement the logic. |
+| `app/controllers/admin_controller.py` | Stub for `list_users`. | **Change:** call the model and view. |
+| `app/middleware/auth_dependencies.py` | Stubs for `get_current_user` and `require_admin` (FastAPI calls these dependencies). | **Change:** verify Bearer tokens and check the database role. |
+| `app/views/user_view.py` | Stubs for `present_user` and `present_user_list`. | **Change:** return only public fields. |
+| `app/utils/security.py` | Ready bcrypt and JWT helpers. | Read only. Call them from controllers/dependencies. |
+| `app/__init__.py`, `app/*/__init__.py` | Package markers so Python can import `app.routes`, `app.models`, etc. | Read only; leave them alone. |
+| `tests/conftest.py` | Creates a unique MongoDB test database and drops it after the run. | Read only. Never edit to make a test pass. |
+| `tests/support.py` | Shared password, admin values, and token-making helper. | Read only. |
+| `tests/test_health.py` | Checks `GET /health`. Already passes. | Read only. |
+| `tests/test_register.py` | Six register tests, including hashing and validation. | Read only. Use it as the register spec. |
+| `tests/test_login.py` | Five login tests, including JWT claims. | Read only. Use it as the login spec. |
+| `tests/test_me.py` | Eight token/authentication tests. | Read only. Use it as the `me` spec. |
+| `tests/test_admin.py` | Five role/authorization tests. | Read only. Use it as the admin spec. |
+
+Your local copies (`express/.env`, `express/node_modules/`, `fastapi/.env`, `fastapi/.venv/`, `__pycache__/`) are created when you set up and are ignored by Git. Do not commit them.
+
+For the order in which to open these files, see [Start here (do these in order)](#start-here-do-these-in-order).
 
 ---
 
@@ -181,6 +287,42 @@ Why? CI runs only for the folder that changed. If you push changes to both folde
 
 ## 6. Step 3: Run locally
 
+### Start here (do these in order)
+
+This is the shortest path through the files:
+
+1. **Start MongoDB** on `localhost:27017` and leave it running. Both stacks and their tests need it.
+2. **Pick one folder** (`express/` or `fastapi/`) and copy its `.env.example` to `.env`. The MongoDB lines are already active; you do not need to change them for local work.
+3. **Install and start** that stack with the commands in Option A or B below.
+4. **Open the health URL** from the table below. If it does not return `{"status":"ok"}`, stop and fix the setup before writing code.
+5. **Run the health test only** (`npm test -- tests/health.test.js` or `python -m pytest tests/test_health.py -q`). It should pass. This proves the test setup works.
+6. **Read the failing test for one area**, starting with `register`. The test file is the exact specification.
+7. **Connect the routes first** (`authRoutes.js` / `auth_routes.js`, then `adminRoutes.js` / `admin_routes.py`). The failures change from `404` to `501`, which means the request is reaching your code.
+8. **Write the views next** (`userView.js` / `user_view.py`). Every controller must use them so no `password_hash` leaks.
+9. **Write the controllers** in this order: register → login → me → admin. Run the matching test file after each one.
+10. **Write the auth checks** (`authMiddleware.js` / `auth_dependencies.py`) before the `me` and admin areas; those tests call protected routes.
+11. **Run the full test suite**, then the smoke test against the running server.
+12. **Commit and push only your chosen folder**, then check the five CI jobs.
+
+You do not need to touch `config.js` / `config.py`, `database.js` / `database.py`, or the user model. They are already complete for MongoDB.
+
+### Local URLs (use these exactly)
+
+These are the URLs for the defaults in `.env.example`. If you change `PORT` in your `.env`, change the port in these URLs too. The base URL is an API server, not a homepage — append the paths shown in section 7.
+
+| What | Express | FastAPI |
+| --- | --- | --- |
+| Server base URL | `http://localhost:3000` | `http://localhost:8000` |
+| Health check | `http://localhost:3000/health` | `http://localhost:8000/health` |
+| Register | `http://localhost:3000/api/auth/register` | `http://localhost:8000/api/auth/register` |
+| Login | `http://localhost:3000/api/auth/login` | `http://localhost:8000/api/auth/login` |
+| Me | `http://localhost:3000/api/auth/me` | `http://localhost:8000/api/auth/me` |
+| Admin users | `http://localhost:3000/api/admin/users` | `http://localhost:8000/api/admin/users` |
+| Interactive API docs | Not included | `http://localhost:8000/docs` |
+| OpenAPI JSON | Not included | `http://localhost:8000/openapi.json` |
+| MongoDB connection | `mongodb://localhost:27017` | `mongodb://localhost:27017` |
+| Database name | `ujjwalit_auth` | `ujjwalit_auth` |
+
 Both stacks connect to MongoDB at `mongodb://localhost:27017` by default. If your MongoDB runs elsewhere, copy `.env.example` to `.env` first and change `MONGODB_URI` (and `MONGODB_DB` if you want a different database name).
 
 ### Option A: Express
@@ -200,7 +342,7 @@ Windows PowerShell equivalent for the copy step:
 Copy-Item .env.example .env
 ```
 
-`npm start` starts the server at `http://localhost:3000`. Leave it running and open a second terminal for other commands.
+`npm start` starts the server at base URL **`http://localhost:3000`**. Leave it running and open a second terminal for other commands. Your first check is **`http://localhost:3000/health`**; the API routes are under `http://localhost:3000/api/`.
 
 Optional auto-restart while editing:
 
@@ -291,7 +433,7 @@ Start the server:
 uvicorn app.main:app --reload --port 8000
 ```
 
-`uvicorn` starts the server at `http://localhost:8000`. Leave it running and open a second terminal for other commands.
+`uvicorn` starts the server at base URL **`http://localhost:8000`**. Leave it running and open a second terminal for other commands. Your first check is **`http://localhost:8000/health`**; interactive docs are at **`http://localhost:8000/docs`**, and the API routes are under `http://localhost:8000/api/`.
 
 Check that the app is alive:
 
@@ -591,7 +733,7 @@ For FastAPI, change the port to `8000`. If you changed the admin values in `.env
 
 ## 8. Which files to edit
 
-Only edit the files marked `TODO (candidate)`. Each stub has step-by-step comments. Read the comments and the tests.
+Only edit the files marked `TODO (candidate)`. Each stub has step-by-step comments. Read the comments and the tests. Section 2 has the [full file-by-file guide](#file-by-file-guide) if you need to know what any other file does.
 
 ### Express (`express/src/`)
 
@@ -1224,39 +1366,119 @@ Copy-Item .env.example .env
 
 ---
 
-## 15. Database choices (MongoDB / PostgreSQL)
+## 15. Database choices (MongoDB and PostgreSQL)
 
-You may have learned MERN, PERN, FastAPI + MongoDB, or FastAPI + PostgreSQL. This assessment does **not** force a database. The starter uses **MongoDB** because it matches the MERN / FastAPI + Mongo paths. PostgreSQL is provided only as a commented config example and a short note. You do not need to change any database code to finish the task.
+You may have learned MERN, PERN, FastAPI + MongoDB, or FastAPI + PostgreSQL. This assessment does **not** force a database. The starter uses **MongoDB** because it matches the MERN / FastAPI + Mongo paths. PostgreSQL is provided only as a commented config example. You do not need to change any database code to finish the task.
 
-### MongoDB (used by this starter)
+### MongoDB (active default — no action needed)
 
-1. Start MongoDB locally on `localhost:27017` (or set `MONGODB_URI` in `.env` to your Atlas connection string).
-2. Copy `.env.example` to `.env`. The active lines are:
+1. Start MongoDB locally on `localhost:27017` (or set `MONGODB_URI` in `.env` to your MongoDB Atlas connection string).
+2. Copy `.env.example` to `.env`. These lines are already active:
 
 ```dotenv
 MONGODB_URI=mongodb://localhost:27017
 MONGODB_DB=ujjwalit_auth
 ```
 
-3. Start the app. On first start it creates the `users` collection, a unique index on `email`, and the seeded admin user.
+3. Start the app. On first start it creates the `users` collection, a unique index on `email`, and the seeded admin user (`admin@example.com` / `Admin@12345` unless you changed `.env`).
 4. Tests use their own temporary MongoDB database (`tests/helpers.js` for Express, `tests/conftest.py` for FastAPI) and remove it afterwards. They never touch your app database.
+5. On Render, use a hosted MongoDB URI. `mongodb://localhost:27017` will not work there.
 
 Setup notes are in the comments at the top of `express/src/models/userModel.js` and `fastapi/app/models/user_model.py`.
 
-### PostgreSQL (commented example, optional practice)
+### If you are using PostgreSQL
 
-The `DATABASE_URL` line is commented out in both `.env.example` files. Leave it commented unless you choose PostgreSQL. The steps are in the comments at the top of the same model files:
+PostgreSQL is **optional practice**, not the default path. The `.env.example` files deliberately keep MongoDB active and `DATABASE_URL` commented so the starter works for everyone. If you choose PostgreSQL, change only your copied `.env` and your own code — do not rewrite the supplied tests to make them pass.
 
-1. Install the driver: `npm install pg` (Express) or `pip install "psycopg[binary]"` (FastAPI).
-2. Uncomment `DATABASE_URL` and add your PostgreSQL service.
-3. Create the `users` table using the SQL in those comments, and seed the admin user the same way `database.js` / `database.py` does.
-4. Change the model queries to match your driver and keep the same public user shape.
+> **Before you switch:** the provided GitHub Actions workflows start a MongoDB service, not PostgreSQL. The five test files stay the same, but they exercise whatever database your app code uses. A PostgreSQL version will fail locally and in CI unless a PostgreSQL database is reachable at `DATABASE_URL`. Keep the submitted assessment on MongoDB unless you also configure PostgreSQL in CI (see "Tests and CI" below).
 
-Keep these points in mind:
+#### Step P1: Create a database and set `DATABASE_URL`
 
-- The provided tests use MongoDB. If you switch the app to PostgreSQL, leave the test helpers pointing at MongoDB so CI stays green. Do not change tests to make an implementation pass.
-- On Render, use a hosted MongoDB or PostgreSQL. A `localhost` URI will not work there.
-- Do not commit real credentials. Keep them in `.env` locally and environment variables on Render.
+For a local PostgreSQL server, create a database once:
+
+```bash
+psql -U postgres -c "CREATE DATABASE ujjwalit_auth;"
+```
+
+In your copied `express/.env` or `fastapi/.env`, comment the MongoDB lines and uncomment/edit `DATABASE_URL`:
+
+```dotenv
+# MONGODB_URI=mongodb://localhost:27017
+# MONGODB_DB=ujjwalit_auth
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@localhost:5432/ujjwalit_auth
+```
+
+For a hosted database (Render Postgres, Neon, Supabase, etc.), copy its connection string. Hosted databases usually need SSL, for example `postgresql://USER:PASSWORD@HOST:5432/DB?sslmode=require`.
+
+Create the table once (psql, a migration, or an init function):
+
+```sql
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+```
+
+#### Step P2: Express (`express/`)
+
+1. Install the driver: `cd express && npm install pg`. Commit `package.json` and `package-lock.json` if you add it.
+2. Replace `src/db/database.js` with a `pg.Pool`. Start with this shape:
+
+```js
+const { Pool } = require("pg");
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
+});
+
+module.exports = { pool };
+```
+
+3. Rewrite `src/models/userModel.js` to call `pool.query(...)` while keeping the same exported function names (`findById`, `findByEmail`, `create`, `listAll`). PostgreSQL uses `$1`, `$2` placeholders and `RETURNING *` for inserts:
+
+```js
+const { rows } = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
+return rows[0] || null;
+```
+
+4. Seed the admin user in your startup code with `hashPasswordSync` from `src/utils/password.js` and `ON CONFLICT (email) DO NOTHING`, so two servers starting together cannot create duplicates.
+5. Never return `password_hash`: keep using `src/views/userView.js`.
+6. Start with the same command (`npm start`). The local URLs stay `http://localhost:3000/health` and `http://localhost:3000/api/...`.
+
+#### Step P3: FastAPI (`fastapi/`)
+
+1. Install the driver: `cd fastapi && pip install "psycopg[binary]"`. Add it to `requirements.txt` if you want CI to install it too.
+2. Replace the MongoDB `get_db` in `app/database.py` with a PostgreSQL connection. Use `os.environ["DATABASE_URL"]`; `.env` is loaded by `app/config.py`:
+
+```python
+import os
+
+import psycopg
+from psycopg.rows import dict_row
+
+
+def get_db():
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as connection:
+        yield connection
+```
+
+3. Rewrite `app/models/user_model.py` to use `db.execute(...)` with `%s` placeholders. Keep the same function names (`find_user_by_id`, `find_user_by_email`, `create_user`, `list_users`) and return dictionaries with the same public shape.
+4. Seed the admin user with `hash_password` from `app/utils/security.py`. Use `ON CONFLICT (email) DO NOTHING`.
+5. Never return `password_hash`: keep using `app/views/user_view.py`.
+6. Start with the same `uvicorn` command. The local URLs stay `http://localhost:8000/health`, `http://localhost:8000/docs`, and `http://localhost:8000/api/...`.
+
+#### Tests and CI when using PostgreSQL
+
+- **Do not edit the five supplied test files.** They define the required behavior for either database.
+- The shipped workflows start only MongoDB. To run a PostgreSQL version in CI, edit **your fork's** workflow: add a `services.postgres` block (for example `postgres:16` on port `5432` with `POSTGRES_DB=ujjwalit_auth` and a test password) and set `DATABASE_URL` for the test jobs. Locally, just set it in `.env`.
+- Tests create unique data through the API. If you add a cleanup/drop step in your own helpers, point it at the PostgreSQL test database, not someone's real data.
+- Render needs `DATABASE_URL` as a **hosted** connection string. A `localhost` URL will not work there.
+- Never commit a real password. Keep it in `.env` locally and in GitHub/Render environment variables. `.gitignore` already excludes `.env`.
 
 ---
 
