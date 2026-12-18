@@ -5,7 +5,7 @@ const router = express.Router();
 
 // TODO: uncomment these lines
 // const adminController = require("../controllers/adminController");
-// const { authenticate, requireAdmin } = require("../middleware/authMiddleware");
+// const { authenticate, requireAdmin } = require("../controllers/authMiddleware");
 //
 // router.get("/users", authenticate, requireAdmin, adminController.listUsers);
 

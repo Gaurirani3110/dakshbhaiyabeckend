@@ -17,7 +17,7 @@
 //      DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME
 //    (For a hosted database such as Render Postgres or Neon, copy the
 //    connection string from that dashboard and keep ssl enabled.)
-// 3. Replace src/db/database.js with a pg Pool:
+// 3. Replace src/config/database.js with a pg Pool:
 //      const { Pool } = require("pg");
 //      const pool = new Pool({
 //        connectionString: process.env.DATABASE_URL,
@@ -41,7 +41,7 @@
 // pointing at MongoDB or update tests/helpers.js yourself.
 // -----------------------------------------------------------------------------
 
-const { getCollection } = require("../db/database");
+const { getCollection } = require("./database");
 
 async function findById(id) {
   const users = await getCollection();

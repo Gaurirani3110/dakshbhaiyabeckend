@@ -4,7 +4,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const BASE_DIR = path.resolve(__dirname, "..");
+const BASE_DIR = path.resolve(__dirname, "../..");
 
 if (process.env.NODE_ENV !== "test") {
   const envPath = path.join(BASE_DIR, ".env");

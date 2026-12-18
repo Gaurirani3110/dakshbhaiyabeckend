@@ -3,7 +3,7 @@
 
 import re
 
-from app.database import get_db
+from app.config.database import get_db
 from tests.support import DEFAULT_PASSWORD, unique_email
 
 PUBLIC_USER_KEYS = {"created_at", "email", "id", "name", "role"}

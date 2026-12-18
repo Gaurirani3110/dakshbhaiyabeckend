@@ -13,8 +13,8 @@ from datetime import datetime, timezone
 from pymongo import ASCENDING, MongoClient
 from pymongo.errors import DuplicateKeyError
 
-from app.config import settings
-from app.utils.security import hash_password
+from app.config.config import settings
+from app.fixed.security import hash_password
 
 client = MongoClient(settings.database_url)
 db = client[settings.database_name]

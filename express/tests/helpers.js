@@ -18,9 +18,9 @@ process.env.ADMIN_PASSWORD = "Admin@12345";
 
 const request = require("supertest");
 const jwt = require("jsonwebtoken");
-const app = require("../src/app");
-const config = require("../src/config");
-const db = require("../src/db/database");
+const app = require("../src/fixed/app");
+const config = require("../src/config/config");
+const db = require("../src/config/database");
 
 // Remove this process's temporary test database after its test file finishes.
 after(async () => {

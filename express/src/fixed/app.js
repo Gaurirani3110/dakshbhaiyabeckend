@@ -3,7 +3,7 @@
 // and turns thrown errors into JSON responses.
 
 const express = require("express");
-const apiRoutes = require("./routes");
+const apiRoutes = require("../routes");
 
 const app = express();
 

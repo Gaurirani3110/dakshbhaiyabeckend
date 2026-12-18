@@ -3,7 +3,7 @@
 from fastapi import HTTPException
 from pymongo.collection import Collection
 
-from app.models import user_model
+from app.config import user_model
 from app.views.user_view import present_user_list
 
 

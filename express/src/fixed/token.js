@@ -8,7 +8,7 @@
 //   exp   -> expiry time (added by jsonwebtoken)
 
 const jwt = require("jsonwebtoken");
-const config = require("../config");
+const config = require("../config/config");
 
 function signToken(user) {
   return jwt.sign(

@@ -17,7 +17,7 @@ OPTIONAL: POSTGRESQL (commented out in .env.example, only for later practice)
      DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE_NAME
    (For a hosted database such as Render Postgres or Neon, copy the connection
    string from that dashboard. Hosted databases usually need sslmode=require.)
-3. In app/database.py, replace the MongoDB collection with a psycopg connection:
+3. In app/config/database.py, replace the MongoDB collection with a psycopg connection:
      import os
      import psycopg
      from psycopg.rows import dict_row

@@ -1,7 +1,7 @@
 // Auth middleware. Read README.md for the API contract.
 
-const User = require("../models/userModel");
-const { verifyToken } = require("../utils/token");
+const User = require("../config/userModel");
+const { verifyToken } = require("../fixed/token");
 
 async function authenticate(req, res, next) {
   try {

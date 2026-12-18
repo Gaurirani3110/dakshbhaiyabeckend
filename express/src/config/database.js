@@ -9,8 +9,8 @@
 // per process, so test runs do not touch the local app database.
 
 const { MongoClient } = require("mongodb");
-const config = require("../config");
-const { hashPasswordSync } = require("../utils/password");
+const config = require("./config");
+const { hashPasswordSync } = require("../fixed/password");
 
 let connectionPromise = null;
 

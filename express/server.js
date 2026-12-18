@@ -2,9 +2,9 @@
 // Tests import src/app.js directly and do not start this server.
 // MongoDB connects first so the seeded admin user exists on the first request.
 
-const app = require("./src/app");
-const config = require("./src/config");
-const db = require("./src/db/database");
+const app = require("./src/fixed/app");
+const config = require("./src/config/config");
+const db = require("./src/config/database");
 
 db.connect()
   .then(() => {

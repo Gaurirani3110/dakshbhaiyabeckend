@@ -63,152 +63,126 @@ This task practices:
 
 ## 2. What is in this repository
 
-```
+`
 .
-├── README.md                          <- this file (read it first)
-├── MAINTAINER.md                      <- notes for the Ujjwalit team
-├── .gitignore                         <- keeps .env, dependencies, and caches out of Git
-├── .github/workflows/
-│   ├── ci-cd-express.yml              <- Express test jobs + deploy
-│   └── ci-cd-fastapi.yml              <- FastAPI test jobs + deploy
-├── scripts/
-│   ├── smoke-test.js                  <- Node smoke test for a running server
-│   └── smoke_test.py                  <- Python smoke test for a running server
-├── postman/
-│   └── Ujjwalit-Auth-API.postman_collection.json  <- importable route collection
-├── express/                           <- choose this folder OR fastapi/
-│   ├── .env.example                   <- copy to .env; never commit .env
-│   ├── .node-version                  <- Node version used by Render
-│   ├── package.json                   <- dependencies and npm scripts
-│   ├── package-lock.json              <- exact dependency versions
-│   ├── server.js                      <- starts the HTTP server
-│   ├── src/
-│   │   ├── app.js                     <- Express wiring and /health
-│   │   ├── config.js                  <- reads .env / environment variables
-│   │   ├── db/database.js             <- MongoDB connection and admin seed
-│   │   ├── models/userModel.js        <- user database queries
-│   │   ├── routes/index.js            <- mounts the two routers at /api
-│   │   ├── routes/authRoutes.js       <- TODO: register, login, me
-│   │   ├── routes/adminRoutes.js      <- TODO: admin users
-│   │   ├── controllers/authController.js   <- TODO: auth logic
-│   │   ├── controllers/adminController.js  <- TODO: admin logic
-│   │   ├── middleware/authMiddleware.js    <- TODO: Bearer token + role checks
-│   │   ├── views/userView.js          <- TODO: safe output shape
-│   │   └── utils/password.js, token.js     <- bcrypt + JWT helpers (done)
-│   └── tests/
-│       ├── helpers.js                 <- test setup and MongoDB helpers (read only)
-│       ├── health.test.js             <- 1 test
-│       ├── register.test.js           <- 6 tests
-│       ├── login.test.js              <- 5 tests
-│       ├── me.test.js                 <- 8 tests
-│       └── admin.test.js              <- 5 tests
-└── fastapi/                           <- choose this folder OR express/
-    ├── .env.example                   <- copy to .env; never commit .env
-    ├── .python-version                <- Python version used by Render
-    ├── requirements.txt               <- runtime packages
-    ├── requirements-dev.txt           <- pytest / HTTP test packages
-    ├── app/
-    │   ├── main.py                    <- FastAPI wiring and /health
-    │   ├── config.py                  <- reads .env / environment variables
-    │   ├── database.py                <- MongoDB connection and admin seed
-    │   ├── models/user.py             <- request body shapes
-    │   ├── models/user_model.py       <- user database queries
-    │   ├── routes/auth_routes.py      <- TODO: register, login, me
-    │   ├── routes/admin_routes.py     <- TODO: admin users
-    │   ├── controllers/auth_controller.py   <- TODO: auth logic
-    │   ├── controllers/admin_controller.py  <- TODO: admin logic
-    │   ├── middleware/auth_dependencies.py  <- TODO: Bearer token + role checks
-    │   ├── views/user_view.py         <- TODO: safe output shape
-    │   ├── utils/security.py          <- bcrypt + JWT helpers (done)
-    │   └── __init__.py files          <- package markers (leave alone)
-    └── tests/
-        ├── conftest.py                <- test setup and MongoDB helpers (read only)
-        ├── support.py                 <- shared test data / token helper (read only)
-        ├── test_health.py             <- 1 test
-        ├── test_register.py           <- 6 tests
-        ├── test_login.py              <- 5 tests
-        ├── test_me.py                 <- 8 tests
-        └── test_admin.py              <- 5 tests
-```
+??? README.md                          <- this file (read it first)
+??? MAINTAINER.md                      <- notes for the Ujjwalit team
+??? .gitignore                         <- keeps .env, dependencies, and caches out of Git
+??? .github/workflows/
+?   ??? ci-cd-express.yml              <- Express test jobs + deploy
+?   ??? ci-cd-fastapi.yml              <- FastAPI test jobs + deploy
+??? scripts/
+?   ??? smoke-test.js                  <- Node smoke test for a running server
+?   ??? smoke_test.py                  <- Python smoke test for a running server
+??? postman/
+?   ??? Ujjwalit-Auth-API.postman_collection.json  <- importable route collection
+??? express/                           <- choose this folder OR fastapi/
+?   ??? .env.example                   <- copy to .env; never commit .env
+?   ??? package.json / package-lock.json
+?   ??? server.js                      <- starts the server
+?   ??? src/
+?   ?   ??? routes/                    <- TODO: connect routes here
+?   ?   ?   ??? authRoutes.js
+?   ?   ?   ??? adminRoutes.js
+?   ?   ?   ??? index.js
+?   ?   ??? controllers/               <- TODO: main logic here
+?   ?   ?   ??? authController.js
+?   ?   ?   ??? adminController.js
+?   ?   ?   ??? authMiddleware.js
+?   ?   ??? views/                     <- TODO: safe response shape
+?   ?   ?   ??? userView.js
+?   ?   ??? config/                    <- change only if needed (env/db)
+?   ?   ?   ??? config.js
+?   ?   ?   ??? database.js
+?   ?   ?   ??? userModel.js
+?   ?   ??? fixed/                     <- already done, do not touch
+?   ?       ??? app.js
+?   ?       ??? password.js
+?   ?       ??? token.js
+?   ??? tests/                         <- read only
+??? fastapi/                           <- choose this folder OR express/
+    ??? .env.example
+    ??? requirements.txt / requirements-dev.txt
+    ??? app/
+    ?   ??? main.py                    <- fixed app wiring
+    ?   ??? routes/                    <- TODO: connect routes here
+    ?   ?   ??? auth_routes.py
+    ?   ?   ??? admin_routes.py
+    ?   ??? controllers/               <- TODO: main logic here
+    ?   ?   ??? auth_controller.py
+    ?   ?   ??? admin_controller.py
+    ?   ?   ??? auth_dependencies.py
+    ?   ??? views/                     <- TODO: safe response shape
+    ?   ?   ??? user_view.py
+    ?   ??? config/                    <- change only if needed (env/db)
+    ?   ?   ??? config.py
+    ?   ?   ??? database.py
+    ?   ?   ??? user_model.py
+    ?   ??? fixed/                     <- already done, do not touch
+    ?       ??? schemas.py
+    ?       ??? security.py
+    ??? tests/                         <- read only
+`
 
-Files with `TODO` are the files you must change. Other files are already complete. The stubs have short comments and the main helper calls already imported.
+Files with TODO are the files you must change. Other files are already complete. The stubs have short comments and the main helper calls already imported.
 
 ### File-by-file guide
 
-Use this as a map. **Change** means the file is part of your task. **Read only** means it is already complete — read it to learn the contract, but do not edit it to make a test pass. **If needed** means you only touch it for local config, PostgreSQL practice, or deployment.
+Use this as a map. **Change** means the file is part of your task. **Read only** means it is already complete. **If needed** means you only touch it for local config or PostgreSQL practice.
 
 #### Shared root files
 
 | File | What it does | What you do |
 | --- | --- | --- |
-| `README.md` | These instructions, the API contract, and the checklist. | Read only. Keep it open while you work. |
-| `MAINTAINER.md` | Notes for the Ujjwalit team about workflows and deployment. | Read only. |
-| `.gitignore` | Prevents `.env`, `node_modules/`, `.venv/`, and caches from being committed. | Read only. Do not remove entries. |
-| `.github/workflows/ci-cd-express.yml` | Runs five Express test jobs on every push; deploys from `main` when they pass. | Read only for the task. See section 15 if you choose PostgreSQL in CI. |
-| `.github/workflows/ci-cd-fastapi.yml` | Same, for FastAPI. | Read only for the task. See section 15 if you choose PostgreSQL in CI. |
-| `scripts/smoke-test.js` | Sends 11 real HTTP requests to a running server (Node, no extra install). | Run only. Read it to see the checks. |
-| `scripts/smoke_test.py` | Same smoke test in Python's standard library. | Run only. Read it to see the checks. |
-| `postman/Ujjwalit-Auth-API.postman_collection.json` | Nine requests in order, with tokens saved into Postman variables. | Import it and set `baseUrl`. Do not edit the file. |
+| README.md | Instructions, API contract, checklist. | Read only. |
+| MAINTAINER.md | Maintainer notes. | Read only. |
+| .gitignore | Ignores .env, dependencies, caches. | Read only. |
+| .github/workflows/ci-cd-*.yml | CI test jobs + deploy. | Read only for the task. |
+| scripts/smoke-test.js / scripts/smoke_test.py | Smoke test for a running server. | Run only. |
+| postman/Ujjwalit-Auth-API.postman_collection.json | Postman requests for every route. | Import and use. |
 
-#### Express files (`express/`)
+#### Express files (express/)
 
 | File | What it does | What you do |
 | --- | --- | --- |
-| `.env.example` | Template for port, MongoDB URL, JWT secret, and seeded admin. | **If needed:** copy to `.env` and change local values. Never commit `.env`. |
-| `.node-version` | Tells Render which Node version to use. | Read only. |
-| `package.json` | Lists `express`, `mongodb`, `bcryptjs`, `jsonwebtoken`, and the `start` / `dev` / `test` scripts. | Read only for the task. Add `pg` here only for PostgreSQL practice. |
-| `package-lock.json` | Locks exact package versions. | Generated by `npm install`; never hand-edit. Commit it if you add a dependency. |
-| `server.js` | Waits for MongoDB, then starts the server and prints the local URLs. | Read only. This is the file `npm start` runs. |
-| `src/app.js` | Creates the Express app, serves `/health`, mounts `/api`, handles JSON errors. | Read only. |
-| `src/config.js` | Reads `.env` and supplies defaults such as port `3000` and MongoDB URI. | Read only. Change `.env`, not this file. |
-| `src/db/database.js` | Connects to MongoDB, creates the unique-email index, and seeds the admin user. | Read only for MongoDB. See section 15 if you switch to PostgreSQL. |
-| `src/models/userModel.js` | Complete MongoDB queries: find by id/email, create, list all. | Read only for MongoDB. Contains commented PostgreSQL notes. |
-| `src/routes/index.js` | Mounts auth routes at `/api/auth` and admin routes at `/api/admin`. | Read only. |
-| `src/routes/authRoutes.js` | Empty router for `POST /register`, `POST /login`, `GET /me`. | **Change:** uncomment the example block. |
-| `src/routes/adminRoutes.js` | Empty router for `GET /users`. | **Change:** uncomment the example block. |
-| `src/controllers/authController.js` | Stubs for `register`, `login`, `me` with numbered steps. | **Change:** implement the logic. |
-| `src/controllers/adminController.js` | Stub for `listUsers`. | **Change:** call the model and view. |
-| `src/middleware/authMiddleware.js` | Stubs for `authenticate` and `requireAdmin`. | **Change:** verify Bearer tokens and check the database role. |
-| `src/views/userView.js` | Stubs for `presentUser` and `presentUserList`. | **Change:** return only public fields. |
-| `src/utils/password.js` | Ready bcrypt helpers (`hashPassword`, `verifyPassword`). | Read only. Call them from controllers. |
-| `src/utils/token.js` | Ready JWT helpers (`signToken`, `verifyToken`). | Read only. Call them from controllers/middleware. |
-| `tests/helpers.js` | Starts the app with a unique MongoDB test database and exports request helpers. | Read only. Never edit to make a test pass. |
-| `tests/health.test.js` | Checks `GET /health`. Already passes. | Read only. |
-| `tests/register.test.js` | Six register tests, including hashing and validation. | Read only. Use it as the register spec. |
-| `tests/login.test.js` | Five login tests, including JWT claims. | Read only. Use it as the login spec. |
-| `tests/me.test.js` | Eight token/authentication tests. | Read only. Use it as the `me` spec. |
-| `tests/admin.test.js` | Five role/authorization tests. | Read only. Use it as the admin spec. |
+| .env.example | Local config template (port, MongoDB, JWT, admin). | **If needed:** copy to .env. |
+| server.js | Starts the server. | Read only. |
+| src/routes/authRoutes.js | Register/login/me routes. | **Change:** uncomment the route lines. |
+| src/routes/adminRoutes.js | Admin users route. | **Change:** uncomment the route line. |
+| src/routes/index.js | Mounts /auth and /admin. | Read only. |
+| src/controllers/authController.js | Register/login/me logic. | **Change:** write the logic inside 	ry. |
+| src/controllers/adminController.js | Admin list logic. | **Change:** write the logic inside 	ry. |
+| src/controllers/authMiddleware.js | Bearer token check + admin role check. | **Change:** write auth checks. |
+| src/views/userView.js | Safe user response (no password_hash). | **Change:** return public fields. |
+| src/config/config.js | Reads .env / defaults. | **If needed:** usually leave it; change .env instead. |
+| src/config/database.js | MongoDB connection + admin seed. | **If needed:** change only for PostgreSQL. |
+| src/config/userModel.js | User DB functions (indById, indByEmail, create, listAll). | **If needed:** change only for PostgreSQL. |
+| src/fixed/app.js | Express app wiring + /health + error handler. | Read only. |
+| src/fixed/password.js | hashPassword, erifyPassword. | Read only. |
+| src/fixed/token.js | signToken, erifyToken. | Read only. |
+| 	ests/*.test.js, 	ests/helpers.js | Tests and test setup. | Read only. |
 
-#### FastAPI files (`fastapi/`)
+#### FastAPI files (astapi/)
 
 | File | What it does | What you do |
 | --- | --- | --- |
-| `.env.example` | Template for port, MongoDB URL, JWT secret, and seeded admin. | **If needed:** copy to `.env` and change local values. Never commit `.env`. |
-| `.python-version` | Tells Render which Python version to use. | Read only. |
-| `requirements.txt` | Runtime packages: FastAPI, uvicorn, PyJWT, bcrypt, dotenv, pymongo. | Read only for the task. Add `psycopg[binary]` only for PostgreSQL practice. |
-| `requirements-dev.txt` | Adds pytest and the HTTP client packages used by tests. | Read only for the task. |
-| `app/main.py` | Creates the FastAPI app, serves `/health`, mounts routers, formats errors. | Read only. |
-| `app/config.py` | Reads `.env` and supplies defaults such as port `8000` and MongoDB URI. | Read only. Change `.env`, not this file. |
-| `app/database.py` | Connects to MongoDB, creates the unique-email index, seeds admin, provides `get_db`. | Read only for MongoDB. See section 15 if you switch to PostgreSQL. |
-| `app/models/user.py` | Pydantic request shapes for register and login. | Read only. FastAPI validates these before your controller runs. |
-| `app/models/user_model.py` | Complete MongoDB queries: find by id/email, create, list all. | Read only for MongoDB. Contains commented PostgreSQL notes. |
-| `app/routes/auth_routes.py` | Empty router for `POST /register`, `POST /login`, `GET /me`. | **Change:** uncomment the example block. |
-| `app/routes/admin_routes.py` | Empty router for `GET /users`. | **Change:** uncomment the example block. |
-| `app/controllers/auth_controller.py` | Stubs for `register`, `login`, `me` with numbered steps. | **Change:** implement the logic. |
-| `app/controllers/admin_controller.py` | Stub for `list_users`. | **Change:** call the model and view. |
-| `app/middleware/auth_dependencies.py` | Stubs for `get_current_user` and `require_admin` (FastAPI calls these dependencies). | **Change:** verify Bearer tokens and check the database role. |
-| `app/views/user_view.py` | Stubs for `present_user` and `present_user_list`. | **Change:** return only public fields. |
-| `app/utils/security.py` | Ready bcrypt and JWT helpers. | Read only. Call them from controllers/dependencies. |
-| `app/__init__.py`, `app/*/__init__.py` | Package markers so Python can import `app.routes`, `app.models`, etc. | Read only; leave them alone. |
-| `tests/conftest.py` | Creates a unique MongoDB test database and drops it after the run. | Read only. Never edit to make a test pass. |
-| `tests/support.py` | Shared password, admin values, and token-making helper. | Read only. |
-| `tests/test_health.py` | Checks `GET /health`. Already passes. | Read only. |
-| `tests/test_register.py` | Six register tests, including hashing and validation. | Read only. Use it as the register spec. |
-| `tests/test_login.py` | Five login tests, including JWT claims. | Read only. Use it as the login spec. |
-| `tests/test_me.py` | Eight token/authentication tests. | Read only. Use it as the `me` spec. |
-| `tests/test_admin.py` | Five role/authorization tests. | Read only. Use it as the admin spec. |
+| .env.example | Local config template (port, MongoDB, JWT, admin). | **If needed:** copy to .env. |
+| pp/main.py | FastAPI app wiring + /health + error handlers. | Read only. |
+| pp/routes/auth_routes.py | Register/login/me routes. | **Change:** uncomment the route block. |
+| pp/routes/admin_routes.py | Admin users route. | **Change:** uncomment the route block. |
+| pp/controllers/auth_controller.py | Register/login/me logic. | **Change:** write the logic. |
+| pp/controllers/admin_controller.py | Admin list logic. | **Change:** write the logic. |
+| pp/controllers/auth_dependencies.py | Token check + admin role check. | **Change:** write auth checks. |
+| pp/views/user_view.py | Safe user response (no password_hash). | **Change:** return public fields. |
+| pp/config/config.py | Reads .env / defaults. | **If needed:** usually leave it; change .env instead. |
+| pp/config/database.py | MongoDB connection + admin seed. | **If needed:** change only for PostgreSQL. |
+| pp/config/user_model.py | User DB functions (ind_user_by_id, ind_user_by_email, create_user, list_users). | **If needed:** change only for PostgreSQL. |
+| pp/fixed/schemas.py | Request body schemas. | Read only. |
+| pp/fixed/security.py | Password/JWT helpers. | Read only. |
+| 	ests/*.py | Tests and test setup. | Read only. |
 
-Your local copies (`express/.env`, `express/node_modules/`, `fastapi/.env`, `fastapi/.venv/`, `__pycache__/`) are created when you set up and are ignored by Git. Do not commit them.
+Your local .env, 
+ode_modules/, .venv/, and __pycache__/ are ignored by Git.
 
 For the order in which to open these files, see [Start here (do these in order)](#start-here-do-these-in-order).
 
@@ -733,29 +707,38 @@ For FastAPI, change the port to `8000`. If you changed the admin values in `.env
 
 ## 8. Which files to edit
 
-Only edit the files marked `TODO`. The stubs are simple on purpose: short hints, imports already there, and the response line shown as a comment. Section 2 has the [full file-by-file guide](#file-by-file-guide) if you need to know what any other file does.
+Only edit the files marked TODO. The stubs are simple: short hints, imports already there, and the response line shown as a comment. Section 2 has the [full file-by-file guide](#file-by-file-guide).
 
-### Express (`express/src/`)
-
-| Layer | File | What to do |
-| --- | --- | --- |
-| Routes | `routes/authRoutes.js`, `routes/adminRoutes.js` | Uncomment the example route block, or write the same routes. The router is already mounted at `/api/auth` and `/api/admin`. |
-| Controllers | `controllers/authController.js`, `controllers/adminController.js` | Write `register`, `login`, `me`, and `listUsers`. |
-| Auth checks | `middleware/authMiddleware.js` | Write `authenticate` (checks the Bearer token and loads `req.user`) and `requireAdmin` (checks `req.user.role`). |
-| Views | `views/userView.js` | Write `presentUser` (returns one safe user object) and `presentUserList` (returns `{ users: [...] }`). |
-
-Already done for you: `app.js`, `server.js`, `config.js`, `db/database.js`, `models/userModel.js`, `utils/password.js`, `utils/token.js`, `routes/index.js`.
-
-### FastAPI (`fastapi/app/`)
+### Express (express/src/)
 
 | Layer | File | What to do |
 | --- | --- | --- |
-| Routes | `routes/auth_routes.py`, `routes/admin_routes.py` | Uncomment the example route block, or define the same routes. The routers are already mounted at `/api/auth` and `/api/admin`. |
-| Controllers | `controllers/auth_controller.py`, `controllers/admin_controller.py` | Write `register`, `login`, `me`, and `list_users`. |
-| Auth checks | `middleware/auth_dependencies.py` | Write `get_current_user` (checks the Bearer token and loads the user from the database) and `require_admin` (checks the current database role). FastAPI calls these "dependencies"; they do the same job as middleware. |
-| Views | `views/user_view.py` | Write `present_user` (returns one safe user dict) and `present_user_list` (returns `{"users": [...]}`). |
+| Routes | 
+outes/authRoutes.js, 
+outes/adminRoutes.js | Uncomment the route lines. |
+| Controllers | controllers/authController.js, controllers/adminController.js | Write 
+egister, login, me, listUsers. |
+| Auth checks | controllers/authMiddleware.js | Write uthenticate and 
+equireAdmin. |
+| Views | iews/userView.js | Write presentUser and presentUserList. |
 
-Already done for you: `main.py`, `config.py`, `database.py`, `models/user_model.py`, `models/user.py` (request models), `utils/security.py`.
+Already done for you: server.js, config/, ixed/, 
+outes/index.js.
+
+### FastAPI (astapi/app/)
+
+| Layer | File | What to do |
+| --- | --- | --- |
+| Routes | 
+outes/auth_routes.py, 
+outes/admin_routes.py | Uncomment the route block. |
+| Controllers | controllers/auth_controller.py, controllers/admin_controller.py | Write 
+egister, login, me, list_users. |
+| Auth checks | controllers/auth_dependencies.py | Write get_current_user and 
+equire_admin. |
+| Views | iews/user_view.py | Write present_user and present_user_list. |
+
+Already done for you: main.py, config/, ixed/.
 
 ### Tips
 
@@ -1384,7 +1367,7 @@ MONGODB_DB=ujjwalit_auth
 4. Tests use their own temporary MongoDB database (`tests/helpers.js` for Express, `tests/conftest.py` for FastAPI) and remove it afterwards. They never touch your app database.
 5. On Render, use a hosted MongoDB URI. `mongodb://localhost:27017` will not work there.
 
-Setup notes are in the comments at the top of `express/src/models/userModel.js` and `fastapi/app/models/user_model.py`.
+Setup notes are in the comments at the top of `express/src/config/userModel.js` and `fastapi/app/config/user_model.py`.
 
 ### If you are using PostgreSQL
 
@@ -1426,7 +1409,7 @@ CREATE TABLE IF NOT EXISTS users (
 #### Step P2: Express (`express/`)
 
 1. Install the driver: `cd express && npm install pg`. Commit `package.json` and `package-lock.json` if you add it.
-2. Replace `src/db/database.js` with a `pg.Pool`. Start with this shape:
+2. Replace `src/config/database.js` with a `pg.Pool`. Start with this shape:
 
 ```js
 const { Pool } = require("pg");
@@ -1439,14 +1422,14 @@ const pool = new Pool({
 module.exports = { pool };
 ```
 
-3. Rewrite `src/models/userModel.js` to call `pool.query(...)` while keeping the same exported function names (`findById`, `findByEmail`, `create`, `listAll`). PostgreSQL uses `$1`, `$2` placeholders and `RETURNING *` for inserts:
+3. Rewrite `src/config/userModel.js` to call `pool.query(...)` while keeping the same exported function names (`findById`, `findByEmail`, `create`, `listAll`). PostgreSQL uses `$1`, `$2` placeholders and `RETURNING *` for inserts:
 
 ```js
 const { rows } = await pool.query("SELECT * FROM users WHERE email = $1", [email]);
 return rows[0] || null;
 ```
 
-4. Seed the admin user in your startup code with `hashPasswordSync` from `src/utils/password.js` and `ON CONFLICT (email) DO NOTHING`, so two servers starting together cannot create duplicates.
+4. Seed the admin user in your startup code with `hashPasswordSync` from `src/fixed/password.js` and `ON CONFLICT (email) DO NOTHING`, so two servers starting together cannot create duplicates.
 5. Never return `password_hash`: keep using `src/views/userView.js`.
 6. Start with the same command (`npm start`). The local URLs stay `http://localhost:3000/health` and `http://localhost:3000/api/...`.
 
@@ -1467,8 +1450,8 @@ def get_db():
         yield connection
 ```
 
-3. Rewrite `app/models/user_model.py` to use `db.execute(...)` with `%s` placeholders. Keep the same function names (`find_user_by_id`, `find_user_by_email`, `create_user`, `list_users`) and return dictionaries with the same public shape.
-4. Seed the admin user with `hash_password` from `app/utils/security.py`. Use `ON CONFLICT (email) DO NOTHING`.
+3. Rewrite `app/config/user_model.py` to use `db.execute(...)` with `%s` placeholders. Keep the same function names (`find_user_by_id`, `find_user_by_email`, `create_user`, `list_users`) and return dictionaries with the same public shape.
+4. Seed the admin user with `hash_password` from `app/ixed/security.py`. Use `ON CONFLICT (email) DO NOTHING`.
 5. Never return `password_hash`: keep using `app/views/user_view.py`.
 6. Start with the same `uvicorn` command. The local URLs stay `http://localhost:8000/health`, `http://localhost:8000/docs`, and `http://localhost:8000/api/...`.
 

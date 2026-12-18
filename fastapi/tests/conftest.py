@@ -38,8 +38,8 @@ def client():
         yield test_client
 
     # Drop only this run's temporary database after all tests finish.
-    from app.config import settings
-    from app.database import client as mongo_client
+    from app.config.config import settings
+    from app.config.database import client as mongo_client
 
     mongo_client.drop_database(settings.database_name)
     mongo_client.close()

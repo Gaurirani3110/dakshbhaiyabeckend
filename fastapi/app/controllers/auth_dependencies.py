@@ -4,9 +4,9 @@ import jwt
 from fastapi import Depends, Header, HTTPException
 from pymongo.collection import Collection
 
-from app.database import get_db
-from app.models import user_model
-from app.utils.security import decode_access_token
+from app.config.database import get_db
+from app.config import user_model
+from app.fixed.security import decode_access_token
 
 
 def get_current_user(

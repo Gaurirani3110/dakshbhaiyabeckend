@@ -5,7 +5,7 @@ const router = express.Router();
 
 // TODO: uncomment these lines
 // const authController = require("../controllers/authController");
-// const { authenticate } = require("../middleware/authMiddleware");
+// const { authenticate } = require("../controllers/authMiddleware");
 //
 // router.post("/register", authController.register);
 // router.post("/login", authController.login);

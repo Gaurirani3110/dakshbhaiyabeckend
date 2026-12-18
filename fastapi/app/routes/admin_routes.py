@@ -10,8 +10,8 @@ router = APIRouter()
 # from fastapi import Depends
 #
 # from app.controllers import admin_controller
-# from app.database import get_db
-# from app.middleware.auth_dependencies import require_admin
+# from app.config.database import get_db
+# from app.controllers.auth_dependencies import require_admin
 #
 # @router.get("/users")
 # def list_users(

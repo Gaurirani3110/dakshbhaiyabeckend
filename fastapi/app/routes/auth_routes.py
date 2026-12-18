@@ -10,9 +10,9 @@ router = APIRouter()
 # from fastapi import Depends, status
 #
 # from app.controllers import auth_controller
-# from app.database import get_db
-# from app.middleware.auth_dependencies import get_current_user
-# from app.models.user import LoginRequest, RegisterRequest
+# from app.config.database import get_db
+# from app.controllers.auth_dependencies import get_current_user
+# from app.fixed.schemas import LoginRequest, RegisterRequest
 #
 # @router.post("/register", status_code=status.HTTP_201_CREATED)
 # def register(payload: RegisterRequest, db: Collection = Depends(get_db)):

@@ -1,9 +1,9 @@
 // Auth controllers. Read README.md for the API contract.
 
-const User = require("../models/userModel");
+const User = require("../config/userModel");
 const userView = require("../views/userView");
-const { hashPassword, verifyPassword } = require("../utils/password");
-const { signToken } = require("../utils/token");
+const { hashPassword, verifyPassword } = require("../fixed/password");
+const { signToken } = require("../fixed/token");
 
 // POST /api/auth/register
 async function register(req, res, next) {

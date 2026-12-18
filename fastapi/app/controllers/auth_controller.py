@@ -3,9 +3,9 @@
 from fastapi import HTTPException
 from pymongo.collection import Collection
 
-from app.models import user_model
-from app.models.user import LoginRequest, RegisterRequest
-from app.utils.security import create_access_token, hash_password, verify_password
+from app.config import user_model
+from app.fixed.schemas import LoginRequest, RegisterRequest
+from app.fixed.security import create_access_token, hash_password, verify_password
 from app.views.user_view import present_user
 
 

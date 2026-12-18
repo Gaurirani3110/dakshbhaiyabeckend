@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
 
-from app.config import settings
+from app.config.config import settings
 
 SALT_ROUNDS = 10
 
