@@ -1,18 +1,10 @@
-"""ROUTES LAYER (auth).
-
-The router is already mounted at /api/auth in app/main.py.
-
-TODO (candidate): Connect the routes below.
-Uncomment the Example block (remove the leading "# " from each line), or write
-the same routes in your own style. Keep the paths and HTTP methods exactly as
-shown, because the tests call them.
-"""
+"""Auth routes. Mounted at /api/auth."""
 
 from fastapi import APIRouter
 
 router = APIRouter()
 
-# Example (uncomment this block):
+# TODO: uncomment this block
 # from pymongo.collection import Collection
 #
 # from fastapi import Depends, status
@@ -33,3 +25,4 @@ router = APIRouter()
 # @router.get("/me")
 # def me(current_user: dict = Depends(get_current_user)):
 #     return auth_controller.me(current_user)
+

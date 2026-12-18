@@ -131,7 +131,7 @@ This task practices:
         └── test_admin.py              <- 5 tests
 ```
 
-Files with `TODO (candidate)` are the files you must change. Other files are already complete.
+Files with `TODO` are the files you must change. Other files are already complete. The stubs have short comments and the main helper calls already imported.
 
 ### File-by-file guide
 
@@ -733,7 +733,7 @@ For FastAPI, change the port to `8000`. If you changed the admin values in `.env
 
 ## 8. Which files to edit
 
-Only edit the files marked `TODO (candidate)`. Each stub has step-by-step comments. Read the comments and the tests. Section 2 has the [full file-by-file guide](#file-by-file-guide) if you need to know what any other file does.
+Only edit the files marked `TODO`. The stubs are simple on purpose: short hints, imports already there, and the response line shown as a comment. Section 2 has the [full file-by-file guide](#file-by-file-guide) if you need to know what any other file does.
 
 ### Express (`express/src/`)
 
@@ -762,7 +762,7 @@ Already done for you: `main.py`, `config.py`, `database.py`, `models/user_model.
 - **Register:** use the model and the password helper. Return only the view output.
 - **Login:** use the token helper. Use one generic error message for a wrong email and a wrong password.
 - **Me / Admin:** `authenticate` / `get_current_user` should load the user from the database. That is how the role check uses the current database role, not the token claim.
-- **Express:** `req.body` can be undefined if no JSON body is sent. Start with `const body = req.body || {};`.
+- **Express:** each stub already has `try { ... } catch (err) { next(err); }`. Write your code inside `try`; the existing error handler takes care of `next(err)`. Start with `const body = req.body || {};`.
 - **FastAPI:** missing fields or wrong JSON types already return `422` with an `error` string because of the handler in `main.py`. Raise `HTTPException(status_code=..., detail="...")` for other errors; it becomes `{"error": "..."}`. Import `jwt` and catch `jwt.PyJWTError` around `decode_access_token`.
 - Do not edit the tests, the workflows, or the already-complete helper files to make a test pass. Fix your app code instead.
 

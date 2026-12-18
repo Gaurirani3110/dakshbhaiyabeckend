@@ -1,14 +1,9 @@
-// ROUTES LAYER (auth)
-// The router is already mounted at /api/auth in src/routes/index.js.
-//
-// TODO (candidate): Connect the routes below.
-// Uncomment the Example block, or write the same routes in your own style.
-// Keep the paths and HTTP methods exactly as shown, because the tests call them.
+// Auth routes. Mounted at /api/auth.
 
 const express = require("express");
 const router = express.Router();
 
-// Example (uncomment these lines):
+// TODO: uncomment these lines
 // const authController = require("../controllers/authController");
 // const { authenticate } = require("../middleware/authMiddleware");
 //
@@ -17,3 +12,4 @@ const router = express.Router();
 // router.get("/me", authenticate, authController.me);
 
 module.exports = router;
+

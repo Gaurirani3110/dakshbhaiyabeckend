@@ -1,30 +1,30 @@
-// MIDDLEWARE LAYER (authentication and authorization guards)
-// Stubs only. Replace the 501 responses with the real logic.
+// Auth middleware. Read README.md for the API contract.
 
 const User = require("../models/userModel");
 const { verifyToken } = require("../utils/token");
 
-function authenticate(req, res, next) {
-  // Steps:
-  // 1. Read req.headers.authorization.
-  // 2. It must look like "Bearer <token>" with a non-empty token.
-  //    If it is missing or malformed, return 401 { error }.
-  // 3. Call verifyToken(token) inside try/catch. On any error, return 401 { error }.
-  // 4. Read the user id from payload.sub. Find the user with User.findById(id).
-  //    If the user does not exist, return 401 { error }.
-  // 5. Attach the database user row: req.user = user.
-  //    Then call next().
-  //
-  // Important: load the role from the database. Do not trust payload.role.
-  return res.status(501).json({ error: "Not implemented: authenticate" });
+async function authenticate(req, res, next) {
+  try {
+    // TODO: read Authorization header ("Bearer <token>")
+    // TODO: verify token with verifyToken(token)
+    // TODO: load user from DB with User.findById(payload.sub)
+    // TODO: if missing/invalid return res.status(401).json({ error: "..." })
+    // req.user = user;
+    // return next();
+
+    return res.status(501).json({ error: "Not implemented: authenticate" });
+  } catch (err) {
+    // Invalid/expired token should return 401, not 500.
+    return res.status(401).json({ error: "Invalid or expired token" });
+  }
 }
 
 function requireAdmin(req, res, next) {
-  // Steps:
-  // 1. This runs after authenticate, so req.user exists.
-  // 2. If req.user.role is "admin", call next().
-  // 3. Otherwise return 403 { error }.
+  // TODO: if req.user.role is "admin" call next()
+  // TODO: otherwise return res.status(403).json({ error: "Admin access required" })
+
   return res.status(501).json({ error: "Not implemented: requireAdmin" });
 }
 
 module.exports = { authenticate, requireAdmin };
+

@@ -1,16 +1,19 @@
-// CONTROLLER LAYER (admin)
-// Stubs only. Replace the 501 response with the real logic.
+// Admin controller. Read README.md for the API contract.
 
 const User = require("../models/userModel");
 const userView = require("../views/userView");
 
-// GET /api/admin/users
-// The authenticate and requireAdmin middleware run before this function.
-async function listUsers(req, res) {
-  // Steps:
-  // 1. Load every user with User.listAll() (already sorted by id ascending).
-  // 2. Return 200 with userView.presentUserList(users).
-  return res.status(501).json({ error: "Not implemented: listUsers" });
+// GET /api/admin/users (authenticate + requireAdmin run first)
+async function listUsers(req, res, next) {
+  try {
+    // TODO: load users with User.listAll()
+    // return res.status(200).json(userView.presentUserList(users));
+
+    return res.status(501).json({ error: "Not implemented: listUsers" });
+  } catch (err) {
+    next(err);
+  }
 }
 
 module.exports = { listUsers };
+

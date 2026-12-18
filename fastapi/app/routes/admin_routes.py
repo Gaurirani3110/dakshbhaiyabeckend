@@ -1,18 +1,10 @@
-"""ROUTES LAYER (admin).
-
-The router is already mounted at /api/admin in app/main.py.
-
-TODO (candidate): Connect the admin route below.
-Uncomment the Example block (remove the leading "# " from each line), or write
-the same route in your own style. Keep the path and HTTP method exactly as
-shown, because the tests call them.
-"""
+"""Admin routes. Mounted at /api/admin."""
 
 from fastapi import APIRouter
 
 router = APIRouter()
 
-# Example (uncomment this block):
+# TODO: uncomment this block
 # from pymongo.collection import Collection
 #
 # from fastapi import Depends
@@ -27,3 +19,4 @@ router = APIRouter()
 #     db: Collection = Depends(get_db),
 # ):
 #     return admin_controller.list_users(db, current_admin)
+
