@@ -1,9 +1,9 @@
 // Auth controllers. Complete each TODO using the supplied model and helpers.
 
-import { findByEmail, create } from "../config/userModel";
-import { presentUser } from "../views/userView";
-import { hashPassword, verifyPassword } from "../fixed/password";
-import { signToken } from "../fixed/token";
+const { findByEmail, create } = require("../config/userModel");
+const { presentUser } = require("../views/userView");
+const { hashPassword, verifyPassword } = require("../fixed/password");
+const { signToken } = require("../fixed/token");
 
 async function register(req, res, next) {
   try {
